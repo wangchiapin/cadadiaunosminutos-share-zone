@@ -2171,7 +2171,7 @@ function fontNow(){
   const f = CONFIG.font;
   if (!isFreeNow()) return f;
   const n = CONFIG.fontFree, all = [...f.downloads, ...n.downloads];
-  return { ...f, desc: n.desc, changelog: [...n.changelog, ...f.changelog],
+  return { ...f, desc: n.desc, updated: RELEASE_AFTER, changelog: [...n.changelog, ...f.changelog],
            downloads: n.downloadIds.map(id => all.find(d => d.id === id)) };
 }
 const t = v => (v == null ? "" : typeof v === "string" ? v : (v[lang] ?? v.zh ?? ""));
