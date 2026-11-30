@@ -36,6 +36,14 @@
 const FREE_SWITCH = Date.parse("2026-12-01T00:00:00+08:00");
 const isFreeNow = () => Date.now() >= FREE_SWITCH;
 
+/* ===== 下載連結指到「固定的 Release」（不是「最新」）=====
+   換版前指 RELEASE_BEFORE，換版（FREE_SWITCH）後自動指 RELEASE_AFTER。
+   之後每發新 Release：把 RELEASE_AFTER 改成新的 tag（Release 名稱），推上去就好。
+   ⚠ 新 Release 要放齊所有公開檔案：三種字體 zip、GoodTeacher-PPT-0.zip、GoodTeacher-Install-Guide.pdf。 */
+const RELEASE_BEFORE = "2026-11-15";
+const RELEASE_AFTER  = "2026-12-01";
+const relUrl = file => "https://github.com/wangchiapin/GoodTeacher/releases/download/" + (isFreeNow() ? RELEASE_AFTER : RELEASE_BEFORE) + "/" + file;
+
 const CONFIG = {
 
   site: {
@@ -1160,45 +1168,45 @@ const CONFIG = {
       zh: "此字體可自動校正拼音（以台灣讀音為主）。共有文楷拼音、正楷拼音、正楷注音三種字體，簡體、繁體輸入法皆適用。PowerPoint、Word 另有外掛程式，可以單字更換讀音、一鍵換字型。詳細用法請看圖解安裝說明。",
       es: "Esta fuente corrige automáticamente el pinyin (según la pronunciación de Taiwán). Incluye tres fuentes: WenKai Pinyin, Kai Pinyin y Kai Zhuyin, y funciona con la entrada de caracteres simplificados y tradicionales. Para PowerPoint y Word hay complementos que permiten cambiar la lectura de un carácter y cambiar de fuente con un clic. Consulta la guía de instalación ilustrada para más detalles."
     },
-    // 檔案放在 GitHub Releases。zip 檔名固定不變 → 這裡網址永遠不用改
-    // ⚠ 每次發新版，六個檔案（五個 zip＋PDF）都要重新上傳到新的 Release，否則按鈕會下載失敗
+    // 檔案放在 GitHub Releases，網址由上面的 relUrl() 組出來（RELEASE_BEFORE / RELEASE_AFTER 決定指到哪個 Release）
+    // ⚠ 每次發新版，要把檔案都上傳到新的 Release，並改 RELEASE_AFTER，否則按鈕會下載失敗
     // version：只要改這裡的數字，網站上就會顯示
     downloads: [
       {
         id: "wenkai", version: "v11",
         label: { zh: "文楷拼音字體", es: "Fuente pinyin WenKai" },
         note:  { zh: "手寫感、適合講義。含字體檔與 OFL.txt", es: "Estilo manuscrito, ideal para fichas. Incluye la licencia OFL.txt" },
-        url: "https://github.com/wangchiapin/GoodTeacher/releases/latest/download/GoodTeacher-WenKai.zip"
+        url: relUrl("GoodTeacher-WenKai.zip")
       },
       {
         id: "kai", version: "v4",
         label: { zh: "正楷拼音字體", es: "Fuente pinyin Kai" },
         note:  { zh: "標準楷書。含字體檔與授權說明", es: "Caligrafía Kai estándar. Incluye las licencias" },
-        url: "https://github.com/wangchiapin/GoodTeacher/releases/latest/download/GoodTeacher-KaiPinyin.zip"
+        url: relUrl("GoodTeacher-KaiPinyin.zip")
       },
       {
         id: "zhuyin", version: "v4",
         label: { zh: "正楷注音字體", es: "Fuente Kai zhuyin (bopomofo)" },
         note:  { zh: "字旁顯示注音。含字體檔與授權說明", es: "Muestra zhuyin junto a cada carácter. Incluye las licencias" },
-        url: "https://github.com/wangchiapin/GoodTeacher/releases/latest/download/GoodTeacher-Zhuyin.zip"
+        url: relUrl("GoodTeacher-Zhuyin.zip")
       },
       {
         id: "ppt", version: "v3",
         label: { zh: "PowerPoint 外掛程式", es: "Complemento de PowerPoint" },
         note:  { zh: "PowerPoint 使用者必須安裝", es: "Imprescindible para usuarios de PowerPoint" },
-        url: "https://github.com/wangchiapin/GoodTeacher/releases/latest/download/GoodTeacher-PPT.zip"
+        url: relUrl("GoodTeacher-PPT.zip")
       },
       {
         id: "word", version: "v3",
         label: { zh: "Word 外掛程式", es: "Complemento de Word" },
         note:  { zh: "Word 想要單字更換讀音、一鍵換字型時安裝（選用，Windows）", es: "Opcional: cambiar la lectura de un carácter y cambiar de fuente con un clic (Windows)" },
-        url: "https://github.com/wangchiapin/GoodTeacher/releases/latest/download/GoodTeacher-Word.zip"
+        url: relUrl("GoodTeacher-Word.zip")
       },
       {
         id: "guide", version: "",
         label: { zh: "圖解安裝說明（PDF）", es: "Guía de instalación ilustrada (PDF)" },
         note:  { zh: "Word 與 PowerPoint 一步一步設定", es: "Paso a paso para Word y PowerPoint (en chino)" },
-        url: "https://github.com/wangchiapin/GoodTeacher/releases/latest/download/GoodTeacher-Install-Guide.pdf"
+        url: relUrl("GoodTeacher-Install-Guide.pdf")
       }
     ],
     requirements: {                 // \n＝換行
@@ -1235,7 +1243,7 @@ const CONFIG = {
         id: "ppt0", version: "",
         label: { zh: "PowerPoint 外掛程式（簡易版）", es: "Complemento de PowerPoint (básico)" },
         note:  { zh: "校正讀音、還原所有讀音", es: "Corregir lecturas y restaurar todas las lecturas" },
-        url: "https://github.com/wangchiapin/GoodTeacher/releases/latest/download/GoodTeacher-PPT-0.zip"
+        url: relUrl("GoodTeacher-PPT-0.zip")
       },
       {
         id: "full", version: "",
