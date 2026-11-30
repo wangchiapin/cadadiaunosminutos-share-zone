@@ -34,7 +34,9 @@
    之前：公告顯示「12/1 起將改為…」，下載區照舊；之後：公告顯示「已改為…」，下載區換成 CONFIG.fontFree 的內容。
    ⚠ 換版前要先把 GoodTeacher-PPT-0.zip 上傳到最新的 Release；換版當天刪掉所有 Release 的完整版 zip。 */
 const FREE_SWITCH = Date.parse("2026-12-01T00:00:00+08:00");
-const isFreeNow = () => Date.now() >= FREE_SWITCH;
+// 預覽：網址後面加 ?preview=after 就會顯示 12/1 之後的畫面（只在自己的瀏覽器，不影響別人；之後不需要可整段刪掉）
+const PREVIEW_AFTER = (() => { try { return new URLSearchParams(location.search).get("preview") === "after"; } catch(e){ return false; } })();
+const isFreeNow = () => PREVIEW_AFTER || Date.now() >= FREE_SWITCH;
 
 /* ===== 下載連結指到「固定的 Release」（不是「最新」）=====
    換版前指 RELEASE_BEFORE，換版（FREE_SWITCH）後自動指 RELEASE_AFTER。
@@ -2496,7 +2498,7 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   const closeWelcome = () => { wm.hidden = true; try { localStorage.setItem(KEY, "1"); } catch(e){} };
   // 下載內容調整公告：換版前每天一次，換版後每台裝置一次
   const nm = document.getElementById("noticeModal");
-  const ntMark = () => isFreeNow() ? "after" : "before-" + todayTW();
+  const ntMark = () => PREVIEW_AFTER ? "preview-after" : isFreeNow() ? "after" : "before-" + todayTW();   // 預覽用另一個記號，不會影響 12/1 真正的公告顯示
   let ntSeen = ""; try { ntSeen = localStorage.getItem("gt-free-notice") || ""; } catch(e){}
   const closeNotice = () => { nm.hidden = true; try { localStorage.setItem("gt-free-notice", ntMark()); } catch(e){} };
   if (ntSeen !== ntMark()) nm.hidden = false;
