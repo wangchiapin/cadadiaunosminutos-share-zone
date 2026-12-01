@@ -180,6 +180,13 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   #swBox{column-width:420px;column-gap:32px}
   #swBox .sw-group{break-inside:avoid}
 }
+/* 一般電腦螢幕（1300～1599px）：玩家在左、最近幾局在右，兩個框一樣高（約 13 列），超過的在框裡上下捲 */
+@media(min-width:1300px) and (max-width:1599.98px){
+  .pl-col:nth-child(3){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 20px;align-items:stretch}
+  .pl-col:nth-child(3)>.pl-panel{display:flex;flex-direction:column;min-width:0}
+  .pl-col:nth-child(3)>.pl-panel>.box{flex:1 1 auto;max-height:500px;overflow:auto}
+  .pl-col:nth-child(3)>.pl-panel.closed{align-self:start}
+}
 @media(min-width:1600px){
   .pl-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pl-col:nth-child(3){grid-column:auto}
