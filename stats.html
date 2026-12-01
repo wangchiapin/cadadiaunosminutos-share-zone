@@ -124,6 +124,10 @@ button.ghost{background:var(--paper);color:var(--ink);border:2px solid var(--lin
 .tabs button,.subtabs button{flex:none;font:inherit;font-size:.9rem;font-weight:700;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
 .tabs button.on,.subtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--cream)}
 .tabs button .dot{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--brick);color:#fff;font-size:.72rem;line-height:18px;text-align:center}
+.tabs button .dot[hidden]{display:none}
+/* 手機：分頁縮小一點，前三個分頁的紅點不用左右滑就看得到 */
+@media(max-width:480px){.tabs{gap:4px}.tabs button{font-size:.82rem;padding:6px 8px}.tabs button .dot{margin-left:3px}}
+.newmark{display:inline-block;margin-right:5px;padding:0 6px;border-radius:999px;background:var(--brick);color:#fff;font-size:.7rem;font-weight:700;line-height:17px;white-space:nowrap;vertical-align:middle}
 select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--fill);max-width:100%}
 .tabpane{display:none}.tabpane.on{display:block}
 .tabpane>h2:first-child{margin-top:18px}
@@ -198,8 +202,8 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 
   <nav class="tabs" id="tabs" aria-label="管理分頁">
     <button data-tab="stats">📊 點擊統計</button>
-    <button data-tab="feedback">💬 回饋專區</button>
-    <button data-tab="votes">🗳 讀音投票</button>
+    <button data-tab="feedback">💬 回饋專區<span class="dot" id="fbDot" hidden></span></button>
+    <button data-tab="votes">🗳 讀音投票<span class="dot" id="voteDot" hidden></span></button>
     <button data-tab="switch">🔧 卡片開關</button>
     <button data-tab="boards">🏆 排行榜總覽</button>
     <button data-tab="plays">📈 遊玩紀錄</button>
@@ -336,6 +340,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
     if (t === "sub" && get("statsSub") === "wa") { const f = document.getElementById("waFrame"); if (f && !f.src) f.src = f.dataset.src; }
     document.body.dataset.tab = t; if (window.__fitPl) setTimeout(window.__fitPl, 0);
     put("statsTab", t); if (push) history.replaceState(null, "", "#" + t);
+    window.dispatchEvent(new Event("stats-tab"));
   }
   function showSub(k){
     if (!["site", "wa", "center", "cswitch"].includes(k)) k = "site";
@@ -435,21 +440,28 @@ try {
           document.getElementById("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
             .catch(err => { notesBox.insertAdjacentHTML("beforeend", `<p class="msg">登入失敗：${esc(err.code)}</p>`); });
         };
+        let NOTES = null, notesUser = null;   // NOTES=null：還沒讀到
+        const msOf = t => t && t.toMillis ? t.toMillis() : 0;
+        const noteRow = d => { const x = d.data(); return { id: d.id, ...x, ms: msOf(x.createdAt),
+          when: x.createdAt ? x.createdAt.toDate().toLocaleString("zh-TW", { hour12: false }) : "" }; };
+        function drawNotes(){
+          if (!NOTES || !notesUser) return;
+          const list = NOTES.map(x => `<div class="note"><button class="del" data-id="${esc(x.id)}">刪除</button>${newMark("notes", x.id)}<b>${esc(x.name || "（沒留名字）")}</b><small>${esc(x.when)} · ${x.lang === "es" ? "西文" : "中文"}</small>${x.message ? `<p>${esc(x.message)}</p>` : ""}</div>`).join("");
+          notesBox.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><span class="msg">共 ${NOTES.length} 則 · ${esc(notesUser.email)}</span><button id="logout">登出</button></div>` +
+            (list || `<p class="msg">還沒有留言。</p>`);
+          document.getElementById("logout").onclick = () => signOut(auth);
+          notesBox.querySelectorAll(".del").forEach(b => b.onclick = async () => {
+            if (!confirm("確定要刪除這則留言？")) return;
+            await deleteDoc(doc(db, "portalNotes", b.dataset.id)); NOTES = NOTES.filter(y => y.id !== b.dataset.id); drawNotes(); refreshDots();
+          });
+        }
         async function loadNotes(user){
           notesBox.innerHTML = `<p class="msg">讀取中…（${esc(user.email)}）</p>`;
+          notesUser = user; NOTES = null;
           try {
             const snap = await getDocs(query(collection(db, "portalNotes"), orderBy("createdAt", "desc"), limit(200)));
-            const list = snap.docs.map(d => {
-              const x = d.data(), when = x.createdAt ? x.createdAt.toDate().toLocaleString("zh-TW", { hour12: false }) : "";
-              return `<div class="note"><button class="del" data-id="${esc(d.id)}">刪除</button><b>${esc(x.name || "（沒留名字）")}</b><small>${esc(when)} · ${x.lang === "es" ? "西文" : "中文"}</small>${x.message ? `<p>${esc(x.message)}</p>` : ""}</div>`;
-            }).join("");
-            notesBox.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><span class="msg">共 ${snap.size} 則 · ${esc(user.email)}</span><button id="logout">登出</button></div>` +
-              (list || `<p class="msg">還沒有留言。</p>`);
-            document.getElementById("logout").onclick = () => signOut(auth);
-            notesBox.querySelectorAll(".del").forEach(b => b.onclick = async () => {
-              if (!confirm("確定要刪除這則留言？")) return;
-              await deleteDoc(doc(db, "portalNotes", b.dataset.id)); loadNotes(user);
-            });
+            NOTES = snap.docs.map(noteRow);
+            drawNotes();
           } catch (err) {
             notesBox.innerHTML = `<p class="msg">${err.code === "timeout" ? esc(explain(err)) : `讀不到留言（${esc(err.code || err.message)}）。請確認登入的是你的帳號，以及 Firestore 規則已更新。`}</p><div class="row" style="margin:8px 0"><button id="logout">登出</button></div>`;
             document.getElementById("logout").onclick = () => signOut(auth);
@@ -465,7 +477,7 @@ try {
           suggest: "建議", bug: "問題回報", thoughts: "心得", pinyin: "讀音錯誤", install: "安裝問題"
         };
         const nm = k => NAME[k] || k || "";
-        let FBALL = [], fbFilter = "all";
+        let FBALL = [], fbFilter = "all", fbLoaded = false;
         const FILTERS = [["all","全部"],["open","未處理"],["game","遊戲"],["font","字體"],["tool","工具"],["pinyin","讀音錯誤"]];
         const pass = x => fbFilter === "all" || (fbFilter === "open" ? !x.done : fbFilter === "pinyin" ? x.kind === "pinyin" : x.type === fbFilter);
         function drawFb(){
@@ -474,7 +486,7 @@ try {
               <span class="sp"></span><button id="fbCsv">匯出 CSV（目前篩選）</button></div>` +
             (list.length ? list.map(x => `<div class="fbi ${x.done ? "done" : ""}">
               <span class="acts">${x.kind === "pinyin" ? `<button data-newvote="${esc(x.id)}">🗳️ 建立投票</button>` : ""}<button data-done="${esc(x.id)}">${x.done ? "改回未處理" : "✓ 已處理"}</button><button data-del="${esc(x.id)}">刪除</button></span>
-              <span class="tag ${esc(x.type)}">${esc(nm(x.type))}</span><span class="tag ${x.kind==="pinyin"?"pinyin":""}">${esc(nm(x.kind))}</span><span class="vmark" data-fid="${esc(x.id)}"></span>
+              ${newMark("feedback", x.id)}<span class="tag ${esc(x.type)}">${esc(nm(x.type))}</span><span class="tag ${x.kind==="pinyin"?"pinyin":""}">${esc(nm(x.kind))}</span><span class="vmark" data-fid="${esc(x.id)}"></span>
               <b>${esc(nm(x.target))}</b>${x.app ? ` · ${esc(nm(x.app))}` : ""}
               <br><small>${esc(x.when)} · ${esc(x.name || "（沒留名字）")}${x.contact ? " · 聯絡：" + esc(x.contact) : ""} · ${x.lang === "es" ? "西文" : "中文"}</small>
               <p>${esc(x.message)}</p><div class="vslot" data-slot="${esc(x.id)}"></div></div>`).join("") : `<p class="msg">沒有符合的回饋。</p>`);
@@ -486,7 +498,7 @@ try {
           });
           fbBox.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
             if (!confirm("確定要刪除這則回饋？")) return;
-            await deleteDoc(doc(db, "portalFeedback", b.dataset.del)); FBALL = FBALL.filter(y => y.id !== b.dataset.del); drawFb();
+            await deleteDoc(doc(db, "portalFeedback", b.dataset.del)); FBALL = FBALL.filter(y => y.id !== b.dataset.del); drawFb(); refreshDots();
           });
           document.getElementById("fbCsv").onclick = () => {
             const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
@@ -497,12 +509,14 @@ try {
             a.download = `回饋-${fbFilter}-${new Date().toISOString().slice(0,10)}.csv`; a.click();
           };
         }
+        const fbRow = d => { const x = d.data(); return { id: d.id, ...x, ms: msOf(x.createdAt),
+          when: x.createdAt ? x.createdAt.toDate().toLocaleString("zh-TW", { hour12: false }) : "" }; };
         async function loadFeedback(){
+          fbLoaded = false;
           fbBox.innerHTML = `<p class="msg">讀取中…</p>`;
           try {
             const snap = await getDocs(query(collection(db, "portalFeedback"), orderBy("createdAt", "desc"), limit(500)));
-            FBALL = snap.docs.map(d => { const x = d.data(); return { id: d.id, ...x,
-              when: x.createdAt ? x.createdAt.toDate().toLocaleString("zh-TW", { hour12: false }) : "" }; });
+            FBALL = snap.docs.map(fbRow); fbLoaded = true;
             drawFb();
           } catch (err) {
             fbBox.innerHTML = `<p class="msg">${err.code === "timeout" ? esc(explain(err)) : `讀不到回饋（${esc(err.code || err.message)}）。請確認 Firestore 規則已更新。`}</p>`;
@@ -511,7 +525,7 @@ try {
 
         /* ---- 讀音投票（項目公開可讀；新增／關閉／刪除要登入） ---- */
         const voteBox = document.getElementById("voteBox");
-        let me = null, VALL = [];
+        let me = null, VALL = [], votesLoaded = false;
         const voteFormHtml = src => `<form class="vform" data-src="${esc(src || "")}">
           <div class="vf-grid">
             <label>字詞<input name="word" maxlength="40" required placeholder="例：盤子"></label>
@@ -521,19 +535,24 @@ try {
           </div>
           <div class="row" style="margin:0;align-items:center"><button type="submit">公開投票</button>${src ? `<button type="button" class="ghost" data-cancel>收起</button>` : ""}<span class="msg"></span></div>
         </form>`;
-        async function loadVotes(){
-          voteBox.innerHTML = `<p class="msg">讀取中…</p>`;
-          try {
+        async function fetchVotes(){
             const snap = await getDocs(query(collection(db, "portalVotes")));
-            VALL = snap.docs.map(d => { const x = d.data(); return { id: d.id, ...x, ts: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0, agree: 0, disagree: 0 }; });
-            const byId = Object.fromEntries(VALL.map(v => [v.id, v]));
-            const ids = VALL.flatMap(v => [v.id + "__agree", v.id + "__disagree"]);
+            const list = snap.docs.map(d => { const x = d.data(); return { id: d.id, ...x, ts: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0, agree: 0, disagree: 0 }; });
+            const byId = Object.fromEntries(list.map(v => [v.id, v]));
+            const ids = list.flatMap(v => [v.id + "__agree", v.id + "__disagree"]);
             for (let i = 0; i < ids.length; i += 30) {
               const cs = await getDocs(query(collection(db, "portalVoteCount"), where(documentId(), "in", ids.slice(i, i + 30))));
               cs.forEach(c => { const [id, k] = c.id.split("__"); if (byId[id]) byId[id][k] = c.data().n || 0; });
             }
-            drawVotes();
+            return list;
+        }
+        async function loadVotes(){
+          voteBox.innerHTML = `<p class="msg">讀取中…</p>`;
+          try {
+            VALL = await fetchVotes(); votesLoaded = true;
+            drawVotes(); refreshDots();
           } catch (err) {
+            votesLoaded = false;
             voteBox.innerHTML = `<p class="msg">${err.code === "timeout" ? esc(explain(err)) : `讀不到投票資料（${esc(err.code || err.message)}）。請確認 Firestore 規則已更新。`}</p>`;
           }
         }
@@ -542,7 +561,7 @@ try {
           const rows = list.map(v => {
             const tot = v.agree + v.disagree, pct = tot ? Math.round(v.agree / tot * 100) + "%" : "–";
             return `<tr class="${v.active ? "" : "off"}">
-              <td class="wrap"><b>${esc(v.word)}</b>${v.note ? `<br><small>${esc(v.note)}</small>` : ""}</td>
+              <td class="wrap">${newMark("votes", v.id)}<b>${esc(v.word)}</b>${v.note ? `<br><small>${esc(v.note)}</small>` : ""}</td>
               <td>${esc(v.current)} → ${esc(v.suggested)}</td>
               <td>👍 ${n(v.agree)}</td><td>👎 ${n(v.disagree)}</td><td>${pct}</td><td>${v.active ? "開放中" : "已關閉"}</td>
               ${me ? `<td class="ops"><button data-toggle="${esc(v.id)}">${v.active ? "關閉" : "重新開放"}</button><button data-vdel="${esc(v.id)}">刪除</button></td>` : ""}</tr>`;
@@ -627,7 +646,7 @@ try {
             if (!confirm("確定要刪除這個投票項目和它的票數？")) return;
             const id = dl.dataset.vdel;
             await Promise.all([deleteDoc(doc(db, "portalVotes", id)), deleteDoc(doc(db, "portalVoteCount", id + "__agree")), deleteDoc(doc(db, "portalVoteCount", id + "__disagree"))]);
-            VALL = VALL.filter(x => x.id !== id); drawVotes();
+            VALL = VALL.filter(x => x.id !== id); drawVotes(); refreshDots();
           }
         });
 
@@ -1076,11 +1095,130 @@ try {
           drawCs();
         });
 
+        /* ---- 分頁紅點：上次點開分頁之後才進來的留言、回饋、票數
+                 「看過」紀錄存在 site_admin/statsSeen（只有管理員讀寫得到），手機和電腦共用；存不進去時改記在這台裝置 ---- */
+        const { getDoc: getDocSeen } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+        const seenRef = doc(db, "site_admin", "statsSeen"), SEEN_KEY = "statsSeen";
+        let SEEN = null, seenErr = "", seenBusy = false, lastCheck = 0;
+        const FRESH = { notes: new Map(), feedback: new Map(), votes: new Map() };   // 這次打開分頁時要標「新」的項目
+        function newMark(kind, id){
+          if (!FRESH[kind].has(id)) return "";
+          return `<span class="newmark">${kind === "votes" ? `新 +${FRESH[kind].get(id)} 票` : "新"}</span>`;
+        }
+        // 兩份紀錄合併：時間和票數都只會往前，取比較大的
+        function mergeSeen(a, b){
+          if (!a) return b || null;
+          if (!b) return a;
+          const out = {};
+          for (const k of ["notes", "feedback"]) if (a[k] != null || b[k] != null) out[k] = Math.max(a[k] || 0, b[k] || 0);
+          if (a.votes || b.votes) {
+            out.votes = { ...(a.votes || {}) };
+            for (const [id, c] of Object.entries(b.votes || {})) out.votes[id] = Math.max(out.votes[id] || 0, c);
+          }
+          return out;
+        }
+        const localSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)); } catch (e) { return null; } };
+        const readSeen = async () => { const d = await withTimeout(getDocSeen(seenRef)); return d.exists() ? d.data() : null; };
+        async function pullSeen(){
+          let remote = null;
+          try { remote = await readSeen(); seenErr = ""; }
+          catch (err) { seenErr = err.code || err.message; }
+          const merged = mergeSeen(mergeSeen(SEEN, remote), seenErr ? localSeen() : null);
+          // 只是一時連不上、這台又沒有紀錄時，先不要亂記，下次檢查再讀
+          SEEN = merged || (seenErr && seenErr !== "permission-denied" ? null : {});
+        }
+        async function pushSeen(){
+          try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {}
+          // 寫之前先讀一次，免得蓋掉另一台裝置剛記下的紀錄
+          try { SEEN = mergeSeen(SEEN, await readSeen()); await withTimeout(setDocSw(seenRef, SEEN)); seenErr = ""; }
+          catch (err) { seenErr = err.code || err.message; }
+          showSeenErr();
+        }
+        function showSeenErr(){
+          document.querySelectorAll(".seen-err").forEach(el => el.remove());
+          if (!seenErr || !me) return;
+          for (const box of [notesBox, voteBox]) box.insertAdjacentHTML("beforebegin",
+            `<p class="msg seen-err">⚠ 紅點的「看過」紀錄沒辦法跟 Firebase 同步（${esc(seenErr)}），暫時只記在這台裝置。</p>`);
+        }
+        const unseenList = (list, since) => list.filter(x => x.ms > since);
+        const voteTotal = v => v.agree + v.disagree;
+        const setDot = (id, count) => { const el = document.getElementById(id); el.hidden = !count; el.textContent = count > 99 ? "99+" : count || ""; };
+        // 依目前資料更新紅點；如果正在看那個分頁，就記成看過，並在項目旁標「新」
+        function refreshDots(){
+          if (!me || !SEEN) { setDot("fbDot", 0); setDot("voteDot", 0); return; }
+          const tab = document.visibilityState === "visible" ? document.body.dataset.tab : "";
+          let changed = false;
+          // 第一次使用：現有資料都當作看過
+          const base = (kind, list) => { if (SEEN[kind] == null) { SEEN[kind] = list.reduce((a, x) => Math.max(a, x.ms), 0); changed = true; } };
+          let fbCount = 0;
+          for (const [kind, list, draw] of [["notes", NOTES, drawNotes], ["feedback", fbLoaded ? FBALL : null, drawFb]]) {
+            if (!list) continue;
+            base(kind, list);
+            const un = unseenList(list, SEEN[kind]);
+            if (tab === "feedback" && un.length && !(kind === "feedback" && typing(fbBox))) {
+              un.forEach(x => FRESH[kind].set(x.id, 1));
+              SEEN[kind] = un.reduce((a, x) => Math.max(a, x.ms), SEEN[kind]); changed = true; draw();
+            } else fbCount += un.length;
+          }
+          setDot("fbDot", fbCount);
+          let voteCount = 0;
+          if (votesLoaded) {
+            if (!SEEN.votes) { SEEN.votes = Object.fromEntries(VALL.map(v => [v.id, voteTotal(v)])); changed = true; }
+            const un = VALL.map(v => [v, voteTotal(v) - (SEEN.votes[v.id] || 0)]).filter(([, d]) => d > 0);
+            if (tab === "votes" && un.length && !typing(voteBox)) {
+              un.forEach(([v, d]) => { FRESH.votes.set(v.id, (FRESH.votes.get(v.id) || 0) + d); SEEN.votes[v.id] = voteTotal(v); });
+              changed = true; drawVotes();
+            } else voteCount = un.reduce((a, [, d]) => a + d, 0);
+          }
+          setDot("voteDot", voteCount);
+          if (changed) pushSeen();
+        }
+        // 正在填投票表單時先不重畫，以免打到一半的字不見
+        const typing = box => [...box.querySelectorAll(".vform input")].some(i => i.value || i === document.activeElement) || !!box.querySelector(".vslot .vform");
+        // 再抓一次有沒有新東西（只抓比手上最新一筆還新的，省讀取次數）
+        async function checkNew(){
+          if (!me || seenBusy || document.visibilityState !== "visible") return;
+          seenBusy = true; lastCheck = Date.now();
+          const user = me;
+          try {
+            await pullSeen();
+            const newer = async (coll, list, row) => {
+              const last = list.reduce((a, x) => Math.max(a, x.ms), 0);
+              const snap = await getDocs(query(collection(db, coll), where("createdAt", ">", Timestamp.fromMillis(last)), orderBy("createdAt", "desc"), limit(200)));
+              const have = new Set(list.map(x => x.id));
+              return snap.docs.map(row).filter(x => !have.has(x.id));
+            };
+            const [nn, nf, nv] = await Promise.allSettled([
+              NOTES ? newer("portalNotes", NOTES, noteRow) : [], fbLoaded ? newer("portalFeedback", FBALL, fbRow) : [], votesLoaded ? fetchVotes() : null]);
+            if (me !== user) return;
+            if (nn.value && nn.value.length) { NOTES = [...nn.value, ...NOTES]; drawNotes(); }
+            if (nf.value && nf.value.length) { FBALL = [...nf.value, ...FBALL]; if (!typing(fbBox)) drawFb(); }
+            if (nv.value) {
+              const key = l => l.map(v => [v.id, v.agree, v.disagree, v.active].join()).sort().join(";");
+              if (key(nv.value) !== key(VALL)) { VALL = nv.value; if (!typing(voteBox)) drawVotes(); }
+            }
+            refreshDots();
+          } finally { seenBusy = false; }
+        }
+        window.addEventListener("stats-tab", () => {
+          const tab = document.body.dataset.tab;
+          // 離開分頁後，「新」標記就拿掉
+          if (tab !== "feedback" && (FRESH.notes.size || FRESH.feedback.size)) { FRESH.notes.clear(); FRESH.feedback.clear(); drawNotes(); if (fbLoaded && !typing(fbBox)) drawFb(); }
+          if (tab !== "votes" && FRESH.votes.size) { FRESH.votes.clear(); if (!typing(voteBox)) drawVotes(); }
+          refreshDots();
+        });
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 30000) checkNew(); });
+        setInterval(checkNew, 5 * 60 * 1000);
+
         onAuthStateChanged(auth, user => {
           me = user || null;
           drawSw(); drawCs();
-          if (user) { loadNotes(user); loadFeedback(); loadSub(); loadCfb(); loadBbr(); }
-          else { loginUI(); fbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; SUB = null; subBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; CFB = []; cfbCount.textContent = ""; cfbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; BBR = []; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; }
+          SEEN = null; Object.values(FRESH).forEach(m => m.clear());
+          if (user) {
+            Promise.all([loadNotes(user), loadFeedback(), pullSeen()]).then(() => { if (me === user) { lastCheck = Date.now(); refreshDots(); showSeenErr(); } });
+            loadSub(); loadCfb(); loadBbr();
+          }
+          else { NOTES = null; fbLoaded = false; FBALL = []; refreshDots(); showSeenErr(); loginUI(); fbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; SUB = null; subBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; CFB = []; cfbCount.textContent = ""; cfbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; BBR = []; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; }
           loadVotes();
           loadSw(); loadCs();
         });
