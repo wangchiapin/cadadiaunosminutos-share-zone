@@ -37,6 +37,7 @@ th,td{padding:7px 6px;text-align:right;white-space:nowrap}
 th{font-size:.8rem;color:var(--soft);font-weight:700;border-bottom:1px solid var(--line);background:var(--fill)}
 td{border-top:1px dashed var(--line)}
 th:first-child,td:first-child{text-align:left}
+th.l,td.l{text-align:left}   /* 文字欄：標題和內容一起靠左 */
 .box.scr{overflow:auto;padding-top:0;max-height:calc(var(--n) * 32px + 36px)}
 .scr th{position:sticky;top:0;z-index:2}
 .scr tr.tot td{position:sticky;bottom:0;z-index:1;background:var(--fill);border-top:1px solid var(--line)}
@@ -182,6 +183,9 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 @media(min-width:1600px){
   .pl-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pl-col:nth-child(3){grid-column:auto}
+  /* 第三欄比較窄：加了地點欄後，字和間距縮小、遊戲名稱可換行，避免要左右滑 */
+  .pl-col:nth-child(3) th,.pl-col:nth-child(3) td{padding-left:3px;padding-right:3px;font-size:.78rem}
+  .pl-col:nth-child(3) td.game{white-space:normal;min-width:7em}
   body[data-tab="plays"] .wrap{padding-bottom:14px}
   .pl-cols.fit{align-items:stretch;grid-template-rows:minmax(0,1fr)}
   .pl-cols.fit .pl-col{min-height:0}
@@ -1546,18 +1550,20 @@ function render() {
     hrs.map((n, i) => `<div title="${i} 點：${n} 局" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:.58rem;color:var(--soft);line-height:1.2">${n || ""}</span><div style="width:100%;background:var(--jade);height:${n ? Math.max(3, Math.round(n / (mx || 1) * 58)) : 1}px;opacity:${n ? 1 : .25}"></div></div>`).join("") +
     `</div><div style="display:flex;gap:2px;font-size:.6rem;color:var(--soft)">` + hrs.map((_, i) => `<div style="flex:1;text-align:center">${i % 3 === 0 ? i : ""}</div>`).join("") + `</div>` +
     (pf.length ? `<p class="msg" style="margin:6px 0 0">最多人開始玩的時段：${peak} 點（${hrs[peak]} 局）</p>` : "") + `</div></details>`;
+  // 「地點」欄（玩家、最近幾局共用）：和「玩家來自哪裡」同一套時區判斷
+  const place = z => z ? `<td class="l" title="${esc(z)}">${esc(tzCountry(z))}</td>` : `<td class="l">—</td>`;
   // 玩家（以裝置為單位）
   const pm = new Map();
   pf.forEach(p => { const k = p.uid || "?"; if (!pm.has(k)) pm.set(k, { uid: k, names: new Set(), n: 0, d: 0, last: null, games: new Set(), list: [] }); const r = pm.get(k); if (p.name) r.names.add(p.name); r.n++; if (p.done) r.d++; r.games.add(p.game); r.list.push(p); if (p.t && (!r.last || p.t > r.last)) r.last = p.t; });
   const pl = [...pm.values()].sort((a, b) => b.n - a.n || (b.last || 0) - (a.last || 0));
   const label = r => (r.names.size ? [...r.names].join(" / ") : "匿名裝置") + `（${String(r.uid).slice(-4)}）`;
-  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">玩家（一台裝置算一位；點一列看每一局）</summary><div class="box scr" style="--n:10"><table id="plPlayers"><tr><th>玩家</th><th>局數</th><th>玩完</th><th>沒玩完</th><th>玩過的遊戲</th><th>最近一次</th></tr>` +
-    (pl.length ? pl.map((r, i) => `<tr class="plp" data-i="${i}" style="cursor:pointer"><td style="text-align:left">${esc(label(r))}</td><td>${r.n}</td><td>${r.d}</td><td>${r.n - r.d}</td><td style="text-align:left" title="${esc([...r.games].map(gname).join("、"))}">玩過 ${r.games.size} 款</td><td>${esc(tm(r.last))}</td></tr>`).join("") : `<tr><td colspan="6" class="msg">沒有符合的玩家。</td></tr>`) +
+  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">玩家（一台裝置算一位；點一列看每一局）</summary><div class="box scr" style="--n:10"><table id="plPlayers"><tr><th>玩家</th><th class="l">地點</th><th>局數</th><th>玩完</th><th>沒玩完</th><th class="l">玩過的遊戲</th><th>最近一次</th></tr>` +
+    (pl.length ? pl.map((r, i) => `<tr class="plp" data-i="${i}" style="cursor:pointer"><td>${esc(label(r))}</td>${place(dtz.get(r.uid))}<td>${r.n}</td><td>${r.d}</td><td>${r.n - r.d}</td><td class="l" title="${esc([...r.games].map(gname).join("、"))}">玩過 ${r.games.size} 款</td><td>${esc(tm(r.last))}</td></tr>`).join("") : `<tr><td colspan="7" class="msg">沒有符合的玩家。</td></tr>`) +
     `</table></div></details>`;
   // 最近的局
   const recent = [...pf].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 25);
-  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">最近 ${recent.length} 局</summary><div class="box scr"><table><tr><th>開始時間</th><th>遊戲</th><th>關卡</th><th>玩家</th><th>狀態</th><th>分數</th><th>秒</th></tr>` +
-    recent.map(p => `<tr><td>${esc(tm(p.t))}</td><td style="text-align:left">${esc(gname(p.game))}</td><td>${esc(p.level)}</td><td style="text-align:left">${esc(p.name || "匿名（" + String(p.uid).slice(-4) + "）")}</td><td>${p.done ? "✅ 玩完" : "⏸ 沒玩完"}</td><td>${p.score ?? ""}</td><td>${p.secs ?? ""}</td></tr>`).join("") + `</table></div></details>`;
+  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">最近 ${recent.length} 局</summary><div class="box scr"><table><tr><th>開始時間</th><th class="l">遊戲</th><th class="l">關卡</th><th class="l">玩家</th><th class="l">地點</th><th class="l">狀態</th><th>分數</th><th>秒</th></tr>` +
+    recent.map(p => `<tr><td>${esc(tm(p.t))}</td><td class="l game">${esc(gname(p.game))}</td><td class="l">${esc(p.level)}</td><td class="l">${esc(p.name || "匿名（" + String(p.uid).slice(-4) + "）")}</td>${place(p.tz || dtz.get(p.uid))}<td class="l">${p.done ? "✅ 玩完" : "⏸ 沒玩完"}</td><td>${p.score ?? ""}</td><td>${p.secs ?? ""}</td></tr>`).join("") + `</table></div></details>`;
   $("plBox").innerHTML = h;
   { // 版面：三欄（第一欄：總表＋來源；第二欄：每天＋幾點；第三欄：玩家＋最近）；窄一點的螢幕自動變兩欄或一欄
     const pb = $("plBox"), ds = [...pb.querySelectorAll(":scope > details")].map(d => {   // details 改成一般區塊（才能在欄內撐滿高度）；點標題仍可收合
@@ -1584,7 +1590,7 @@ function render() {
     const nx = tr.nextElementSibling;
     if (nx && nx.classList.contains("pld")) { nx.remove(); return; }
     const r = pl[+tr.dataset.i], rows = r.list.sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 40);
-    tr.insertAdjacentHTML("afterend", `<tr class="pld"><td colspan="6" style="text-align:left;white-space:normal;background:var(--fill);font-size:.82rem;line-height:1.7">` +
+    tr.insertAdjacentHTML("afterend", `<tr class="pld"><td colspan="7" style="text-align:left;white-space:normal;background:var(--fill);font-size:.82rem;line-height:1.7">` +
       rows.map(p => `${esc(tm(p.t))}　${esc(gname(p.game))}${p.level ? "（" + esc(p.level) + "）" : ""}　${p.done ? "✅ 玩完" : "⏸ 沒玩完"}${p.score != null ? "　" + p.score + " 分" : ""}${p.secs != null ? "　" + p.secs + " 秒" : ""}`).join("<br>") + `</td></tr>`);
   });
 }
