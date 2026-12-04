@@ -1095,6 +1095,52 @@ const CONFIG = {
         tip: { zh: "答錯時別急著按下一題，先看畫面上亮起來的地點和完整句子，再想一次為什麼。",
                es: "Si fallas, no pases enseguida a la siguiente: mira el lugar resaltado y la frase completa, y piensa por qué." }
       }
+    },
+    {
+      id: "pumpum",
+      cat: "vocab",                         // 分類：vocab 單字與漢字 / listen 聽力 / grammar 文法與句子 / life 生活情境
+      glyph: "咚", color: "brick",
+      title: { zh: "咚咚拼音", es: "¡Pum Pum Pinyin!" },
+      desc: {
+        zh: "太鼓風的節奏遊戲：音符跟著音樂飛過來，敲紅鼓或藍鼓，分辨容易搞混的聲母（b／p、d／t、zh／z…），敲中就會唸出那個音。有 6 首歌、3 種難度和排行榜。",
+        es: "Juego de ritmo al estilo taiko: las notas llegan al compás de la música y golpeas el tambor rojo o el azul para distinguir iniciales fáciles de confundir (b/p, d/t, zh/z…); cada acierto pronuncia el sonido. 6 canciones, 3 niveles y clasificación."
+      },
+      tags: [{ zh: "拼音 / 注音", es: "Pinyin / Zhuyin" }, { zh: "聲母", es: "Iniciales" }, { zh: "節奏", es: "Ritmo" }],
+      url: "https://wangchiapin.github.io/pum-pum-pinyin/",
+      guide: {
+        learn: { zh: "分辨外國學生容易搞混的聲母：b／p、d／t、g／k、j／q、z／zh、c／ch、s／sh；也可以自己從這些聲母和 x 裡挑兩個來練。可以用拼音或注音顯示。",
+                 es: "Distinguir iniciales que suelen confundirse: b/p, d/t, g/k, j/q, z/zh, c/ch y s/sh; también puedes elegir dos cualesquiera de estas (y la x). Se pueden ver en pinyin o en zhuyin (bopomofo)." },
+        level: { zh: "入門。剛開始學拼音或注音的學生就可以玩。",
+                 es: "Principiante. Sirve desde las primeras clases de pinyin o zhuyin." },
+        steps: [
+          { zh: "<b>輸入暱稱</b>（一定要填），再選要練的聲母組，或按「自選」挑兩個音，先挑的是紅鼓。",
+            es: "<b>Escribe tu apodo</b> (obligatorio) y elige un par de iniciales, o pulsa «Elegir» para escoger dos sonidos; el primero es el tambor rojo." },
+          { zh: "<b>選難度和歌曲</b>：簡單、普通、困難；難度決定音符的多寡和速度，6 首歌每種難度都能選。按「開始」。",
+            es: "<b>Elige dificultad y canción</b>: fácil, normal o difícil; la dificultad cambia la cantidad y la velocidad de las notas, y las 6 canciones están disponibles en todas. Pulsa «Empezar»." },
+          { zh: "<b>照節奏敲鼓</b>：音符到打擊點時，敲和它同一個音的鼓。手機點鼓；電腦用鍵盤，要按哪個鍵寫在主選單上。敲得越準、連擊越多，分數越高；敲錯或漏掉算失誤。",
+            es: "<b>Golpea al ritmo</b>: cuando la nota llega al punto de golpe, toca el tambor del mismo sonido. En el móvil, toca el tambor; en el ordenador, usa el teclado (las teclas aparecen en el menú). Cuanta más precisión y combo, más puntos; golpear el otro tambor o dejar pasar la nota es un fallo." },
+          { zh: "<b>看結果</b>：過關條在歌曲結束時超過標記線就算過關。結算頁有分數、最高連擊和兩個音各自的打中率，可以再玩一次、看排行榜或分享成績。",
+            es: "<b>Mira el resultado</b>: superas la canción si al final la barra pasa la marca «Meta». Verás la puntuación, el mejor combo y el porcentaje de aciertos de cada sonido; puedes repetir, ver la clasificación o compartir." }
+        ],
+        features: [
+          { zh: "排行榜分簡單、普通、困難三個榜（不分歌曲），列出前 10 名；每台裝置在每個榜只留最好的一筆。",
+            es: "La clasificación tiene tres tablas (fácil, normal y difícil), sin separar por canción, con los 10 mejores; cada dispositivo guarda solo su mejor puntuación en cada una." },
+          { zh: "介面可以選中文＋西文、中文＋英文或只有中文，繁體或簡體；背景有四種神獸輪流出場。",
+            es: "Interfaz en chino + español, chino + inglés o solo chino, en tradicional o simplificado; cuatro criaturas míticas se turnan en el escenario." },
+          { zh: "遊戲中可以暫停（電腦按 Esc），切到別的分頁會自動暫停。靜音鈕只關音樂和音效，敲中時唸的音還是聽得到。",
+            es: "Se puede pausar (tecla Esc en el ordenador) y se pausa solo al cambiar de pestaña. El botón de silencio apaga la música y los efectos, pero el sonido de las iniciales se sigue oyendo." }
+        ],
+        teacher: [
+          { zh: "「自選」可以配合當天教的內容，只練學生最容易混的兩個音。",
+            es: "Con «Elegir» puedes practicar justo los dos sonidos que tus alumnos más confunden en la clase del día." },
+          { zh: "結算頁的兩個打中率，可以看出學生是哪一個音比較不熟。",
+            es: "Los dos porcentajes del resultado muestran cuál de los dos sonidos le cuesta más al alumno." },
+          { zh: "沒有老師管理中心，也不用訂閱，直接開啟就能玩。",
+            es: "No tiene Centro del profesor ni requiere suscripción: se abre y se juega." }
+        ],
+        tip: { zh: "遊戲要聽聲音，請打開音量。用藍牙耳機時聲音可能稍微慢一點，覺得對不準可以改用喇叭或有線耳機。",
+               es: "El juego se juega con sonido: sube el volumen. Con auriculares Bluetooth puede haber un pequeño retraso; si notas desajuste, usa el altavoz o auriculares con cable." }
+      }
     }
   ],
 
@@ -2196,8 +2242,10 @@ const isSubItem = id => !!SUBITEMS[id];
 const subLocked = id => isSubItem(id) && !subActive();
 const subTag = id => isSubItem(id) ? `<span class="sub-tag">★ ${esc(t(UI.subBadge))}</span>` : "";
 
-/* ===== 卡片開關：統計頁勾掉的項目會顯示「維修中」（資料在 Firestore 的 portalStatus；讀不到就當作全部開啟）===== */
-var OFF = new Set();
+/* ===== 卡片開關：統計頁勾掉的項目會顯示「維修中」（資料在 Firestore 的 portalStatus；讀不到就當作全部開啟）=====
+   DEFAULT_OFF＝剛放上來、預設先關閉的卡片（在統計頁打開之後就照開關資料走）。stats.html 也有同一份清單，兩邊要一起改 */
+const DEFAULT_OFF = ["game-pumpum"];
+var OFF = new Set(DEFAULT_OFF);
 const isOff = id => OFF.has(id);
 
 /* ===== 統計（Firebase）=====
@@ -3037,8 +3085,12 @@ try {
       return items.sort((a, b) => b.ts - a.ts);
     };
     // 卡片開關：portalStatus 裡 off:true 的項目 = 維修中；讀取失敗就當作全部開啟
-    window.__getStatus = async () => (await getDocs(query(collection(db, "portalStatus")))).docs.filter(d => d.data().off === true).map(d => d.id);
-    window.__getStatus().then(ids => { if (ids.length) { OFF = new Set(ids); render(); } }).catch(err => console.warn("status", err.code));
+    window.__getStatus = async () => {
+      const set = new Set(DEFAULT_OFF);
+      (await getDocs(query(collection(db, "portalStatus")))).docs.forEach(d => d.data().off === true ? set.add(d.id) : set.delete(d.id));
+      return [...set];
+    };
+    window.__getStatus().then(ids => { OFF = new Set(ids); render(); }).catch(err => console.warn("status", err.code));
     window.__sendVote = (id, choice) =>
       setDoc(doc(db, "portalVoteCount", id + "__" + choice), { n: increment(1) }, { merge: true });
     // 訂閱：會員資料 site_members、方案 site_plans（只有管理員能寫）、申請 site_requests、目錄 site_catalog、價格 site_config/pricing

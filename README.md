@@ -61,6 +61,7 @@
 | dron | 量詞空戰 | dron-clasificadores |
 | tonos | 聲調偵探 | detective-de-tonos |
 | fangwei | 方位轉轉轉 | dondeestayquehay |
+| pumpum | 咚咚拼音 | pum-pum-pinyin |
 
 ## Instagram Reel 腳本
 
