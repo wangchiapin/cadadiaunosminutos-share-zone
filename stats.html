@@ -277,10 +277,10 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <section class="tabpane" data-pane="plays">
   <div class="pl-head">
     <h2>遊玩紀錄</h2>
-    <details class="pl-help"><summary>ⓘ 說明</summary><p class="note">每個遊戲被玩了幾次（玩完／沒玩完）、什麼時候玩、哪些玩家玩了幾次。資料在 memorma 專案的 <code>plays</code>（每一局）和 <code>visits</code>（訪客：每台裝置每天每個遊戲算一次）。需要用管理員 Google 帳號登入才讀得到。玩家名字是遊戲裡填的暱稱；沒填的遊戲顯示「匿名裝置」加裝置編號後四碼。「沒玩完」＝按了開始但沒有跑到結算畫面。</p><p class="note">每次載入會讀取範圍內的所有紀錄（上限 1000 筆），免費額度每天可讀 5 萬筆，所以平常看「今天」或「最近 7 天」就好。紀錄越積越多時，可按下方按鈕清掉舊的。</p></details>
+    <details class="pl-help"><summary>ⓘ 說明</summary><p class="note">每個遊戲被玩了幾次（玩完／沒玩完）、什麼時候玩、哪些玩家玩了幾次。資料在 memorma 專案的 <code>plays</code>（每一局）和 <code>visits</code>（訪客：每台裝置每天每個遊戲算一次）。需要用管理員 Google 帳號登入才讀得到。玩家名字是遊戲裡填的暱稱；沒填的遊戲顯示「匿名裝置」加裝置編號後四碼。「沒玩完」＝按了開始但沒有跑到結算畫面。</p><p class="note">每次載入會讀取範圍內的所有紀錄（上限 1000 筆），免費額度每天可讀 5 萬筆，所以平常看「今天」或「最近 7 天」就好。紀錄越積越多時，可按下方按鈕清掉舊的。</p><p class="note">「全部累計」（10/21 起）只顯示總數和各遊戲總表。讀過的紀錄會記在這個瀏覽器，之後只讀上次往前 2 天到今天；清掉的舊紀錄照樣算，但換瀏覽器或清除瀏覽器資料後就讀不回清掉的部分。</p></details>
   </div>
   <div class="row pl-filters">
-    <select id="plDays" aria-label="日期範圍"><option value="1">今天</option><option value="7" selected>最近 7 天</option><option value="30">最近 30 天</option></select>
+    <select id="plDays" aria-label="日期範圍"><option value="1">今天</option><option value="7" selected>最近 7 天</option><option value="30">最近 30 天</option><option value="all">全部累計</option></select>
     <select id="plGame" aria-label="遊戲"></select>
     <select id="plStatus" aria-label="狀態"><option value="">全部狀態</option><option value="done">只看玩完</option><option value="open">只看沒玩完</option></select>
     <input type="text" id="plWho" placeholder="找玩家（名字或裝置編號）" aria-label="找玩家">
@@ -1551,7 +1551,17 @@ const MyDev = (() => {
   return { load, add, excluding, panel };
 })();
 const drawMine = MyDev.panel($("plMine"), () => { if (loaded) render(); });
-let C = null, plays = [], visits = [], loaded = false, capped = false;
+let C = null, plays = [], visits = [], loaded = false, capped = false, total = null, loadNo = 0;   // total＝全部累計的資訊（其他期間是 null）
+const rankLib = () => import("./rank.js?v=2");
+let totalRun = null;   // 全部累計讀取中就共用同一次，連按「載入」不會重複讀
+function readTotal(progress) {
+  return totalRun || (totalRun = (async () => {
+    const R = await rankLib();
+    const p = await R.sync(C, { whole: true, progress: n => progress(`遊玩紀錄已讀 ${n} 筆`) });
+    const v = await R.sync(C, { coll: "visits", whole: true, progress: n => progress(`訪客紀錄已讀 ${n} 筆`) });
+    return { R, p, v };
+  })().finally(() => { totalRun = null; }));
+}
 async function getC() {
   if (C) return C;
   C = await window.__bdConn("memorma");
@@ -1575,15 +1585,27 @@ async function load() {
   await getC(); renderAuth();
   if (!isAdmin()) { box.innerHTML = `<div class="box"><p class="msg">請先登入管理員。</p></div>`; return; }
   box.innerHTML = `<div class="box"><p class="msg">讀取中…</p></div>`;
+  const no = ++loadNo, whole = $("plDays").value === "all";
   try {
+    if (whole) {
+      const { R, p, v } = await readTotal(n => { if (document.querySelector("#plDays").value === "all") box.innerHTML = `<div class="box"><p class="msg">讀取中…${n}</p></div>`; });
+      if (no !== loadNo) return;
+      const to = R.today(), inRange = x => x.day >= R.FIRST && x.day <= to;
+      plays = p.records.filter(inRange); visits = v.records.filter(inRange);
+      total = { label: R.rangeLabel("zh", "all", "", { from: R.FIRST, to }), read: p.read + v.read };
+      capped = false; loaded = true; render(); return;
+    }
     const { F, db } = C, from = dayStr(-(+$("plDays").value - 1));
     const q = col => F.query(F.collection(db, col), F.where("day", ">=", from), F.orderBy("day", "desc"), F.limit(LIMIT));
     const [sp, sv] = await Promise.all([F.getDocs(q("plays")), F.getDocs(q("visits"))]);
+    if (no !== loadNo) return;
+    total = null;
     plays = sp.docs.map(d => { const x = d.data(); return { id: d.id, game: x.game, level: x.level || "", uid: x.uid, name: x.name || "", day: x.day, done: !!x.done, score: x.score, secs: x.secs, t: toDate(x.startedAt), tz: x.tz || "", ref: x.ref || "" }; });
     visits = sv.docs.map(d => { const x = d.data(); return { game: x.game, day: x.day, uid: x.uid, tz: x.tz || "", ref: x.ref || "" }; });
     capped = sp.docs.length >= LIMIT || sv.docs.length >= LIMIT;
     loaded = true; render();
   } catch (e) {
+    if (no !== loadNo) return;
     box.innerHTML = `<div class="box"><p class="msg">讀取失敗（${esc(e.code || e.message)}）。${e.code === "failed-precondition" ? "需要建索引，請看瀏覽器主控台的連結。" : e.code === "permission-denied" ? "Firebase 規則還沒貼上 plays／visits 區塊，或登入的不是管理員。" : ""}</p></div>`;
   }
 }
@@ -1598,7 +1620,7 @@ function fitPl() {   // 寬螢幕（1600px 以上）：三欄高度剛好填滿�
 window.__fitPl = fitPl; window.addEventListener("resize", fitPl);
 const gameMatch = (id, f) => !f || (f === "tw_" ? String(id).startsWith("tw_") : id === f);
 function render() {
-  const gf = $("plGame").value, sf = $("plStatus").value, who = $("plWho").value.trim().toLowerCase();
+  const gf = $("plGame").value, sf = total ? "" : $("plStatus").value, who = total ? "" : $("plWho").value.trim().toLowerCase();
   const mine = MyDev.excluding() ? MyDev.load().u : {}, notMine = x => !Object.hasOwn(mine, x.uid);
   const hidden = plays.length - plays.filter(notMine).length;
   const pf = plays.filter(p => notMine(p) && gameMatch(p.game, gf) && (!sf || (sf === "done" ? p.done : !p.done)) &&
@@ -1608,7 +1630,8 @@ function render() {
   const nDone = pf.filter(p => p.done).length;
   const tile = (a, b) => `<div class="tile"><small>${a}</small><b>${b}</b></div>`;
   let h = `<div class="pl-top"><div class="tiles pl-tiles">${tile("訪客（每台每天算一次）", vf.length)}${tile("開始玩", pf.length)}${tile("玩完", nDone)}${tile("沒玩完", pf.length - nDone)}${tile("從分享進來", new Set(vf.filter(isShare).map(v => v.uid || "?")).size)}</div>`;
-  h += `<p class="msg">讀到 ${plays.length} 筆遊玩紀錄、${visits.length} 筆訪客。${hidden ? `其中 ${hidden} 筆遊玩紀錄是我的裝置，沒有計入。` : ""}${capped ? "<b style='color:var(--brick)'>已達上限 1000 筆，較舊的沒讀到，請縮小日期範圍。</b>" : ""}</p></div>`;
+  if (total) h += `<p class="msg">${esc(total.label)}。這次從 Firebase 讀了 ${total.read} 筆，其餘用這個瀏覽器記住的紀錄。${hidden ? `其中 ${hidden} 筆遊玩紀錄是我的裝置，沒有計入。` : ""}</p></div>`;
+  else h += `<p class="msg">讀到 ${plays.length} 筆遊玩紀錄、${visits.length} 筆訪客。${hidden ? `其中 ${hidden} 筆遊玩紀錄是我的裝置，沒有計入。` : ""}${capped ? "<b style='color:var(--brick)'>已達上限 1000 筆，較舊的沒讀到，請縮小日期範圍。</b>" : ""}</p></div>`;
   // 各遊戲總表（整個日期範圍合起來；訪客＝不重複裝置數）
   const gm = new Map(), gget = g => { if (!gm.has(g)) gm.set(g, { game: g, dev: new Set(), sh: new Set(), s: 0, d: 0 }); return gm.get(g); };
   vf.forEach(v => { gget(v.game).dev.add(v.uid || "?"); if (isShare(v)) gget(v.game).sh.add(v.uid || "?"); });
@@ -1617,10 +1640,11 @@ function render() {
   const allDev = new Set(); vf.forEach(v => allDev.add(v.uid || "?"));
   const shDev = new Set(vf.filter(isShare).map(v => v.uid || "?"));
   const rate = (d, s) => s ? Math.round(d / s * 100) + "%" : "—";
-  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">各遊戲總表（訪客＝不重複的裝置數）</summary><div class="box scr" style="--n:11"><table><tr><th>遊戲</th><th>訪客</th><th>分享</th><th>開始</th><th>玩完</th><th>沒玩完</th><th>玩完率</th></tr>` +
+  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">各遊戲總表（${total ? "全部累計，" : ""}訪客＝不重複的裝置數）</summary><div class="box scr" style="--n:${total ? 200 : 11}"><table><tr><th>遊戲</th><th>訪客</th><th>分享</th><th>開始</th><th>玩完</th><th>沒玩完</th><th>玩完率</th></tr>` +
     (gsum.length ? gsum.map(r => `<tr><td style="text-align:left">${esc(gname(r.game))}</td><td>${r.dev.size}</td><td>${r.sh.size || ""}</td><td>${r.s}</td><td>${r.d}</td><td>${r.s - r.d}</td><td>${rate(r.d, r.s)}</td></tr>`).join("") +
       `<tr class="tot" style="font-weight:700"><td style="text-align:left">合計</td><td>${allDev.size}</td><td>${shDev.size || ""}</td><td>${pf.length}</td><td>${nDone}</td><td>${pf.length - nDone}</td><td>${rate(nDone, pf.length)}</td></tr>` : `<tr><td colspan="7" class="msg">這個範圍沒有紀錄。</td></tr>`) + `</table></div>` +
     `<p class="msg" style="margin:6px 0 0">「分享」＝從分享連結進來的不重複裝置（同一台裝置當天若先自己打開過，不會算進來，所以只會少算不會多算）。合計的訪客是全部遊戲合起來的不重複裝置，同一台裝置玩了好幾個遊戲只算一位，所以會小於上面各列相加。</p></details>`;
+  if (total) { $("plBox").innerHTML = h; return; }   // 全部累計只顯示總數和總表
   // 玩家來自哪裡（用裝置的時區推測；一台裝置算一位，遊戲和日期篩選會一起套用）
   const dtz = new Map();   // 裝置 → 時區（訪客是新到舊，先看到的就是最近一次）
   vf.forEach(v => { if (v.tz && !dtz.has(v.uid)) dtz.set(v.uid, v.tz); });
@@ -1703,8 +1727,9 @@ async function purge() {
   const cutoff = dayStr(-days);
   if (!confirm(`確定要刪除 ${cutoff} 以前的遊玩紀錄和訪客紀錄嗎？\n\n刪除後無法復原。`)) return;
   const { F, db } = C; let total = 0;
-  try {   // 刪之前先讓這個瀏覽器記住全部紀錄，排行圖的累計才不會變少
-    const R = await import("./rank.js?v=1"); await R.sync(C, { whole: true });
+  try {   // 刪之前先讓這個瀏覽器記住全部紀錄，排行圖和全部累計才不會變少
+    const R = await rankLib();
+    for (const coll of ["plays", "visits"]) await R.sync(C, { coll, whole: true, persist: true });
   } catch (e) { alert("刪除前備份到瀏覽器失敗，這次沒有刪除任何紀錄：" + (e.code || e.message)); return; }
   try {
     for (const col of ["plays", "visits"]) for (let k = 0; k < 6; k++) {
@@ -1719,11 +1744,12 @@ async function purge() {
 $("plLoad").onclick = load; $("plPurge").onclick = purge;
 $("plRank").addEventListener("toggle", async () => {
   if (!$("plRank").open || $("rkBox").childElementCount) return;
-  (await import("./rank.js?v=1")).panel($("rkBox"), { mode: "share", conn: getC });
+  (await rankLib()).panel($("rkBox"), { mode: "share", conn: getC });
 });
 ["plGame", "plStatus"].forEach(id => $(id).onchange = () => loaded && render());
 $("plWho").oninput = () => loaded && render();
-$("plDays").onchange = () => { if (loaded) load(); };
+$("plDays").onchange = () => { const a = $("plDays").value === "all"; $("plStatus").hidden = $("plWho").hidden = a; if (loaded) load(); };
+$("plStatus").hidden = $("plWho").hidden = $("plDays").value === "all";   // 瀏覽器記住上次選項時也要對上
 document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b && b.dataset.tab === "plays") getC().then(() => { renderAuth(); if (isAdmin() && !loaded) load(); }); });
 if (location.hash.replace("#", "") === "plays") getC().then(renderAuth);
 </script>

@@ -3,9 +3,10 @@
    台灣生存日記後台 taiwan-life/admin（場景排行）共用這一個檔案。
    算法：memorma 的 plays，一筆＝按一次「開始玩」；同分比裝置數；排除「我的裝置」。
    讀過的紀錄存在這個瀏覽器（IndexedDB），資料庫裡清掉的舊紀錄照樣算。
+   分享區後台「遊玩紀錄」的全部累計也用這份快取（plays 和 visits）。
    新遊戲／新場景：在下面 GAMES／SCENES 加一行（中文、西文）。 */
 
-const FIRST = "2026-10-21";   // 遊戲紀錄最早的日期
+export const FIRST = "2026-10-21";   // 遊戲紀錄最早的日期
 const PAGE = 1000;
 const CFG = { apiKey: "AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60", authDomain: "memorma-24dab.firebaseapp.com", projectId: "memorma-24dab", storageBucket: "memorma-24dab.firebasestorage.app", messagingSenderId: "806709458465", appId: "1:806709458465:web:f0d12acb2f911f2f165560" };
 const ADMIN = "a2224907@gmail.com", V = "12.17.1";
@@ -82,29 +83,39 @@ function mine() {
 }
 
 /* ---- 瀏覽器裡的紀錄快取 ---- */
-let idbP; const mem = { plays: new Map(), meta: new Map() };
-function idb() {
-  return idbP || (idbP = new Promise(ok => {
+// 訪客另開一個資料庫：不用升級舊的，開著舊分頁也不會卡住
+const DB = { "ben-rank-cache": ["plays", "meta"], "ben-rank-visits": ["visits"] };
+const idbP = {}, mem = { plays: new Map(), visits: new Map(), meta: new Map() };
+function idb(store) {
+  const name = Object.keys(DB).find(n => DB[n].includes(store));
+  return idbP[name] || (idbP[name] = new Promise(ok => {
     try {
-      const q = indexedDB.open("ben-rank-cache", 1);
-      q.onupgradeneeded = () => { q.result.createObjectStore("plays", { keyPath: "id" }); q.result.createObjectStore("meta", { keyPath: "id" }); };
+      const q = indexedDB.open(name, 1);
+      q.onupgradeneeded = () => DB[name].forEach(s => q.result.createObjectStore(s, { keyPath: "id" }));
       q.onsuccess = () => ok(q.result); q.onerror = () => ok(null);
     } catch (e) { ok(null); }
   }));
 }
 async function put(store, rows) {
   rows.forEach(r => mem[store].set(r.id, r));
-  const db = await idb(); if (!db || !rows.length) return;
+  const db = await idb(store); if (!db || !rows.length) return;
   await new Promise((ok, no) => { const t = db.transaction(store, "readwrite"); rows.forEach(r => t.objectStore(store).put(r)); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
 }
 async function all(store) {
-  const db = await idb(); if (!db) return [...mem[store].values()];
+  const db = await idb(store); if (!db) return [...mem[store].values()];
   return new Promise((ok, no) => { const q = db.transaction(store).objectStore(store).getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 }
+// 每種紀錄要記住哪些欄位；v 變大＝欄位增加了，要重新全部讀一次
+const KINDS = {
+  plays: { meta: "full", v: 2, row: x => ({ game: x.game, uid: x.uid || "", day: x.day, done: !!x.done }) },
+  visits: { meta: "visits", v: 1, row: x => ({ game: x.game, uid: x.uid || "", day: x.day, ref: x.ref || "" }) }
+};
 /* 讀新紀錄。讀過全部一次之後，只讀上次之後的（往前多讀 2 天）；快取只增不減。
-   c＝{F, db}。回傳 { records, read } */
-export async function sync(c, { range, whole = false, redo = false, progress } = {}) {
-  const meta = (await all("meta")).find(x => x.id === "full"), now = today();
+   c＝{F, db}。persist＝一定要能存進瀏覽器（刪除前備份用）。回傳 { records, read } */
+export async function sync(c, { coll = "plays", range, whole = false, redo = false, persist = false, progress } = {}) {
+  const K = KINDS[coll];
+  if (persist && !(await idb(coll) && await idb("meta"))) throw new Error("這個瀏覽器存不了紀錄（例如無痕視窗）");
+  const meta = (await all("meta")).find(x => x.id === K.meta && (x.v || 1) >= K.v), now = today();
   let from, to = now;
   if (redo || (!meta && whole)) from = FIRST;
   else if (meta) from = addDays(meta.through, -2);
@@ -113,14 +124,14 @@ export async function sync(c, { range, whole = false, redo = false, progress } =
   for (;;) {
     const parts = [F.where("day", ">=", from), F.where("day", "<=", to), F.orderBy("day", "asc")];
     if (last) parts.push(F.startAfter(last));
-    const snap = await F.getDocs(F.query(F.collection(db, "plays"), ...parts, F.limit(PAGE)));
-    await put("plays", snap.docs.map(d => { const x = d.data(); return { id: d.id, game: x.game, uid: x.uid || "", day: x.day }; }));
+    const snap = await F.getDocs(F.query(F.collection(db, coll), ...parts, F.limit(PAGE)));
+    await put(coll, snap.docs.map(d => ({ id: d.id, ...K.row(d.data()) })));
     read += snap.docs.length; if (progress) progress(read);
     if (snap.docs.length < PAGE) break;
     last = snap.docs[snap.docs.length - 1];
   }
-  if (meta || whole || redo) await put("meta", [{ id: "full", through: now }]);
-  return { records: await all("plays"), read };
+  if (meta || whole || redo) await put("meta", [{ id: K.meta, v: K.v, through: now }]);
+  return { records: await all(coll), read };
 }
 
 /* ---- 畫圖 ---- */
