@@ -162,14 +162,14 @@ export async function draw(canvas, { mode, lang, rows, label, showPlays, showDev
   x.fillStyle = "rgba(20,20,20,.07)";
   for (let i = 16; i < 1080; i += 32) for (let j = 16; j < 1920; j += 32) { x.beginPath(); x.arc(i, j, 2.4, 0, 7); x.fill(); }
   const head = mode === "taiwan" ? YEL : es ? BLUE : RED, tc = head === YEL ? INK : "#fff";
-  box(60, 200, 950, 200, 20, head, 10, 6);
-  txt(title, 535, 270, 74, tc, "center", 890);
-  txt(sub, 535, 354, 38, tc, "center", 890, 700);
-  box(120, 428, 830, 76, 38, "#fff", 6);
-  txt(label, 535, 467, 36, INK, "center", 790);
+  const up = label ? 0 : 40;   // 不印期間時，標題下移、清單上移，版面才平均
+  box(60, 200 + up, 950, 200, 20, head, 10, 6);
+  txt(title, 535, 270 + up, 74, tc, "center", 890);
+  txt(sub, 535, 354 + up, 38, tc, "center", 890, 700);
+  if (label) { box(120, 428, 830, 76, 38, "#fff", 6); txt(label, 535, 467, 36, INK, "center", 790); }
   const cols = [YEL, BLUE, RED, GRN, PINK], max = n ? rows[0].plays : 1;
   rows.forEach((r, i) => {
-    const y = 546 + i * 117, col = cols[i % 5];
+    const y = (label ? 546 : 506) + i * 117, col = cols[i % 5];
     box(60, y, 950, 102, 16, "#fff", 7);
     box(60, y, 112, 102, 16, col);
     txt(String(i + 1), 116, y + 53, 52, col === YEL || col === PINK ? INK : "#fff", "center");
@@ -223,6 +223,7 @@ export function panel(el, { mode, conn = ownConn }) {
       <select data-rk="lang" aria-label="語言" ${sel}>${opt("zh", "全中文", S.lang)}${opt("es", "全西文", S.lang)}</select>
       <label><input type="checkbox" data-rk="plays"${S.plays ? " checked" : ""}> 顯示次數</label>
       <label><input type="checkbox" data-rk="devices"${S.devices ? " checked" : ""}> 顯示裝置數</label>
+      <label><input type="checkbox" data-rk="dates"${S.dates !== false ? " checked" : ""}> 顯示期間</label>
     </div><div ${row}>
       <button type="button" data-act="go" ${btn}>🏆 產生排行圖</button>
       <button type="button" data-act="redo" ${btn}>↻ 全部重新讀取</button>
@@ -239,7 +240,7 @@ export function panel(el, { mode, conn = ownConn }) {
   async function paint() {
     const pick = S.kind === "week" ? S.week : S.month, range = rangeOf(S.kind, pick), rows = rank(records, mode, range, mine());
     if (!rows.length) { out.hidden = true; return msg("這段期間沒有遊玩紀錄。"); }
-    await draw(canvas, { mode, lang: S.lang, rows, label: rangeLabel(S.lang, S.kind, pick, range), showPlays: S.plays, showDevices: S.devices });
+    await draw(canvas, { mode, lang: S.lang, rows, label: S.dates === false ? "" : rangeLabel(S.lang, S.kind, pick, range), showPlays: S.plays, showDevices: S.devices });
     out.querySelector("img").src = canvas.toDataURL("image/png"); out.hidden = false;
     const blob = await new Promise(ok => canvas.toBlob(ok, "image/png"));
     file = new File([blob], `ranking_${mode}_${S.lang}_${range.from}_${range.to}.png`, { type: "image/png" });

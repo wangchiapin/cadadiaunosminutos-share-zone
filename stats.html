@@ -1552,7 +1552,7 @@ const MyDev = (() => {
 })();
 const drawMine = MyDev.panel($("plMine"), () => { if (loaded) render(); });
 let C = null, plays = [], visits = [], loaded = false, capped = false, total = null, loadNo = 0;   // total＝全部累計的資訊（其他期間是 null）
-const rankLib = () => import("./rank.js?v=2");
+const rankLib = () => import("./rank.js?v=3");
 let totalRun = null;   // 全部累計讀取中就共用同一次，連按「載入」不會重複讀
 function readTotal(progress) {
   return totalRun || (totalRun = (async () => {
