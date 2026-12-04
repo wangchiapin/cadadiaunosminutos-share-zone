@@ -288,6 +288,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
     <button id="plPurge" type="button" class="ghost">🧹 清除舊紀錄…</button>
     <span id="plAuth" class="pl-auth"></span>
   </div>
+  <div class="box" id="plMine" style="margin-bottom:12px"></div>
   <div id="plBox"><div class="box"><p class="msg">登入管理員後，按「載入」。</p></div></div>
   </section>
 
@@ -1462,6 +1463,91 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"
 const dayStr = off => new Date(Date.now() + 8 * 3600e3 + off * 86400e3).toISOString().slice(0, 10);   // 台灣時間的日期
 const tm = d => d ? d.toLocaleString("zh-TW", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }) : "";
 $("plGame").innerHTML = `<option value="">全部遊戲</option>` + Object.keys(GN).map(k => `<option value="${k}">${esc(GN[k])}</option>`).join("") + `<option value="tw_">台灣生存日記（全部場景）</option>`;
+/* ---- 我的裝置（不計入統計）----
+   清單存在這個瀏覽器的 localStorage「ben-my-devices」，華語老師分享區後台和台灣生存日記後台同網域、共用同一份。
+   u＝遊玩紀錄的裝置代碼（匿名登入，app 名稱 hgplays，跟遊戲裡的一樣）；c＝台灣生存日記的玩家代碼。
+   兩個檔案（share-zone 的 stats.html、taiwan-life 的 admin/index.html）有同一段，改的時候一起改。 */
+const MyDev = (() => {
+  const KEY = "ben-my-devices", SHOW = "ben-my-devices-show";
+  const CFG = { apiKey: "AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60", authDomain: "memorma-24dab.firebaseapp.com", projectId: "memorma-24dab", appId: "1:806709458465:web:f0d12acb2f911f2f165560" };
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const load = () => { const x = read(KEY, {}); return { u: x.u || {}, c: x.c || {} }; };
+  const save = x => { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) { alert("這個瀏覽器不能儲存（無痕模式？）"); } };
+  const excluding = () => { try { return localStorage.getItem(SHOW) !== "1"; } catch (e) { return true; } };
+  const setExcluding = on => { try { on ? localStorage.removeItem(SHOW) : localStorage.setItem(SHOW, "1"); } catch (e) {} };
+  async function thisUid() {   // 這個瀏覽器玩遊戲時用的裝置代碼；還沒玩過就先建立，之後遊戲會沿用
+    const V = "10.12.2", CDN = "https://www.gstatic.com/firebasejs/" + V + "/";
+    const A = await import(CDN + "firebase-app.js"), Au = await import(CDN + "firebase-auth.js");
+    const app = A.getApps().find(a => a.name === "hgplays") || A.initializeApp(CFG, "hgplays");
+    const auth = Au.getAuth(app);
+    await auth.authStateReady();
+    if (!auth.currentUser) await Au.signInAnonymously(auth);
+    return auth.currentUser.uid;
+  }
+  function thisCodes() {       // 這個瀏覽器玩台灣生存日記用過的玩家代碼 → 名字
+    const out = {}, codes = read("taiwan_codes", {}), p = read("taiwan_player", {});
+    for (const [name, code] of Object.entries(codes)) out[code] = name;
+    if (p.code) out[p.code] = p.name || out[p.code] || "";
+    return out;
+  }
+  async function thisDevice() {
+    const c = thisCodes();
+    let uid = "", err = "";
+    try { uid = await thisUid(); } catch (e) { err = e.code || e.message; }
+    return { uid, c, err };
+  }
+  const label = () => (/iPhone|iPad|Android/i.test(navigator.userAgent) ? "手機" : "電腦");
+  function add(d, name) { const x = load(); if (d.uid) x.u[d.uid] = name; Object.entries(d.c || {}).forEach(([k, v]) => x.c[k] = v); save(x); }
+  const toText = d => "ME|" + (d.uid || "") + "|" + Object.keys(d.c).join(",");
+  function fromText(t) {
+    const m = String(t || "").trim().match(/^ME\|([A-Za-z0-9]{0,128})\|([A-Z0-9,\-]*)$/);
+    if (!m) return null;
+    const c = {}; m[2].split(",").filter(Boolean).forEach(k => c[k] = "貼上的代碼");
+    return (m[1] || m[2]) ? { uid: m[1], c } : null;
+  }
+  /* 畫出管理區塊；changed()＝清單或開關改了，頁面要重畫 */
+  function panel(el, changed) {
+    const h = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+    let open = false, msg = "", text = "";
+    function draw() {
+      const x = load(), rows = [...Object.entries(x.u).map(([k, v]) => ["u", k, v, "裝置 …" + k.slice(-4)]), ...Object.entries(x.c).map(([k, v]) => ["c", k, v, "台灣生存日記 " + k])];
+      const b = (act, txt, extra = "") => `<button type="button" class="btn small ghost" data-md="${act}"${extra}>${txt}</button>`;
+      el.innerHTML = `<details${open ? " open" : ""}><summary style="cursor:pointer;font-weight:700">📵 我的裝置（清單 ${rows.length} 項・${excluding() ? "統計不計入" : "目前有計入"}）</summary>
+        <label style="display:block;margin:8px 0"><input type="checkbox" data-md="ex"${excluding() ? " checked" : ""}> 統計時不計入下面清單</label>
+        <p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">${b("add", "➕ 這是我的裝置")}${b("copy", "📋 複製這台的代碼")}</p>
+        <p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><input type="text" data-md="in" placeholder="貼上另一台裝置的代碼（ME| 開頭）" style="flex:1;min-width:200px">${b("paste", "加入")}</p>
+        ${text ? `<textarea readonly rows="2" style="width:100%;font-size:12px">${h(text)}</textarea>` : ""}
+        ${msg ? `<p style="margin:6px 0;font-weight:700">${h(msg)}</p>` : ""}
+        ${rows.length ? `<ul style="margin:6px 0;padding-left:18px">${rows.map(([t, k, v, show]) => `<li style="margin:4px 0">${h(show)}${v ? "（" + h(v) + "）" : ""} ${b("rm", "移除", ` data-t="${t}" data-k="${h(k)}"`)}</li>`).join("")}</ul>` : `<p style="margin:6px 0">清單是空的。</p>`}
+        <p style="margin:6px 0;font-size:12px;opacity:.75">電腦：用平常玩遊戲的瀏覽器按「這是我的裝置」。手機：用平常玩遊戲的瀏覽器開這一頁，按「複製這台的代碼」，傳到電腦貼上。清過瀏覽器資料或換瀏覽器後要重新加入。排行榜和老師中心成績不受影響。</p></details>`;
+      const q = s => el.querySelector(`[data-md="${s}"]`);
+      el.querySelector("details").ontoggle = e => { open = e.target.open; };
+      q("ex").onchange = e => { setExcluding(e.target.checked); draw(); changed(); };
+      q("add").onclick = async () => {
+        const d = await thisDevice();
+        if (!d.uid && !Object.keys(d.c).length) { msg = "讀不到代碼：" + d.err; return draw(); }
+        add(d, label()); msg = d.uid ? "已加入這台裝置。" : "只加入了台灣生存日記代碼，遊玩紀錄代碼讀不到：" + d.err; draw(); changed();
+      };
+      q("copy").onclick = async () => {
+        const d = await thisDevice();
+        if (!d.uid) { msg = "讀不到代碼：" + d.err; return draw(); }
+        text = toText(d);
+        try { await navigator.clipboard.writeText(text); msg = "已複製，到電腦的後台貼上。"; } catch (e) { msg = "請手動複製下面這串。"; }
+        draw();
+      };
+      q("paste").onclick = () => {
+        const d = fromText(q("in").value);
+        if (!d) { msg = "格式不對，要整串貼上（ME| 開頭）。"; return draw(); }
+        add(d, "貼上的裝置"); msg = "已加入。"; draw(); changed();
+      };
+      el.querySelectorAll('[data-md="rm"]').forEach(x2 => x2.onclick = () => { const y = load(); delete y[x2.dataset.t][x2.dataset.k]; save(y); msg = "已移除。"; draw(); changed(); });
+    }
+    draw();
+    return draw;
+  }
+  return { load, add, excluding, panel };
+})();
+const drawMine = MyDev.panel($("plMine"), () => { if (loaded) render(); });
 let C = null, plays = [], visits = [], loaded = false, capped = false;
 async function getC() {
   if (C) return C;
@@ -1510,14 +1596,16 @@ window.__fitPl = fitPl; window.addEventListener("resize", fitPl);
 const gameMatch = (id, f) => !f || (f === "tw_" ? String(id).startsWith("tw_") : id === f);
 function render() {
   const gf = $("plGame").value, sf = $("plStatus").value, who = $("plWho").value.trim().toLowerCase();
-  const pf = plays.filter(p => gameMatch(p.game, gf) && (!sf || (sf === "done" ? p.done : !p.done)) &&
+  const mine = MyDev.excluding() ? MyDev.load().u : {}, notMine = x => !Object.hasOwn(mine, x.uid);
+  const hidden = plays.length - plays.filter(notMine).length;
+  const pf = plays.filter(p => notMine(p) && gameMatch(p.game, gf) && (!sf || (sf === "done" ? p.done : !p.done)) &&
     (!who || (p.name || "").toLowerCase().includes(who) || String(p.uid || "").toLowerCase().includes(who)));
-  const vf = visits.filter(v => gameMatch(v.game, gf));
+  const vf = visits.filter(v => notMine(v) && gameMatch(v.game, gf));
   const isShare = v => v.ref === "share";
   const nDone = pf.filter(p => p.done).length;
   const tile = (a, b) => `<div class="tile"><small>${a}</small><b>${b}</b></div>`;
   let h = `<div class="pl-top"><div class="tiles pl-tiles">${tile("訪客（每台每天算一次）", vf.length)}${tile("開始玩", pf.length)}${tile("玩完", nDone)}${tile("沒玩完", pf.length - nDone)}${tile("從分享進來", new Set(vf.filter(isShare).map(v => v.uid || "?")).size)}</div>`;
-  h += `<p class="msg">讀到 ${plays.length} 筆遊玩紀錄、${visits.length} 筆訪客。${capped ? "<b style='color:var(--brick)'>已達上限 1000 筆，較舊的沒讀到，請縮小日期範圍。</b>" : ""}</p></div>`;
+  h += `<p class="msg">讀到 ${plays.length} 筆遊玩紀錄、${visits.length} 筆訪客。${hidden ? `其中 ${hidden} 筆遊玩紀錄是我的裝置，沒有計入。` : ""}${capped ? "<b style='color:var(--brick)'>已達上限 1000 筆，較舊的沒讀到，請縮小日期範圍。</b>" : ""}</p></div>`;
   // 各遊戲總表（整個日期範圍合起來；訪客＝不重複裝置數）
   const gm = new Map(), gget = g => { if (!gm.has(g)) gm.set(g, { game: g, dev: new Set(), sh: new Set(), s: 0, d: 0 }); return gm.get(g); };
   vf.forEach(v => { gget(v.game).dev.add(v.uid || "?"); if (isShare(v)) gget(v.game).sh.add(v.uid || "?"); });
@@ -1597,8 +1685,12 @@ function render() {
     const nx = tr.nextElementSibling;
     if (nx && nx.classList.contains("pld")) { nx.remove(); return; }
     const r = pl[+tr.dataset.i], rows = r.list.sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 40);
-    tr.insertAdjacentHTML("afterend", `<tr class="pld"><td colspan="7" style="text-align:left;white-space:normal;background:var(--fill);font-size:.82rem;line-height:1.7">` +
+    tr.insertAdjacentHTML("afterend", `<tr class="pld"><td colspan="7" style="text-align:left;white-space:normal;background:var(--fill);font-size:.82rem;line-height:1.7"><button type="button" class="ghost plme" style="padding:3px 10px;font-size:.78rem;margin:4px 0">📵 這是我，不計入</button><br>` +
       rows.map(p => `${esc(tm(p.t))}　${esc(gname(p.game))}${p.level ? "（" + esc(p.level) + "）" : ""}　${p.done ? "✅ 玩完" : "⏸ 沒玩完"}${p.score != null ? "　" + p.score + " 分" : ""}${p.secs != null ? "　" + p.secs + " 秒" : ""}`).join("<br>") + `</td></tr>`);
+    tr.nextElementSibling.querySelector(".plme").onclick = () => {
+      if (!confirm(`把這個裝置（${label(r)}）加進「我的裝置」？\n之後統計不計入它，可以在清單裡移除。`)) return;
+      MyDev.add({ uid: r.uid, c: {} }, [...r.names].join(" / ") || "手動標記"); drawMine(); render();
+    };
   });
 }
 async function purge() {
