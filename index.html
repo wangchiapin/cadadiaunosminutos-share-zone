@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
+<script src="popup.js"></script>
 <script>
 /* =====================================================================
    ★ 設定區 CONFIG ★ — 以後只要改這裡，網頁會自動更新
@@ -38,11 +39,6 @@ const FREE_SWITCH = Date.parse("2026-12-01T00:00:00+08:00");
 const PREVIEW_AFTER = (() => { try { return new URLSearchParams(location.search).get("preview") === "after"; } catch(e){ return false; } })();
 const isFreeNow = () => PREVIEW_AFTER || Date.now() >= FREE_SWITCH;
 
-/* ===== GoodTeacher 完整版預購（只顯示在中文版）：12/24（含）截止、12/25 寄出，之後自動改為原價販售版 =====
-   預覽截止後的畫面：網址後面加 ?preview=end */
-const PRESALE_END = Date.parse("2026-12-25T00:00:00+08:00");
-const isPresale = () => { try { if (new URLSearchParams(location.search).get("preview") === "end") return false; } catch(e){} return Date.now() < PRESALE_END; };
-const BUY_DM_URL = "https://ig.me/m/cadadiaunosminutos_ben_chino";
 
 /* ===== 下載連結指到「固定的 Release」（不是「最新」）=====
    換版前指 RELEASE_BEFORE，換版（FREE_SWITCH）後自動指 RELEASE_AFTER。
@@ -1478,6 +1474,7 @@ button.dl{width:100%; font:inherit; color:inherit; text-align:left; cursor:point
 .dl small{color:var(--ink-faint); font-size:.82rem}
 .dl.dl-buy{background:var(--yellow-soft)}
 .dl.dl-buy .ic{background:var(--yellow); font-size:1.15rem}
+#buyBody p, #buyDetail p{overflow-wrap:anywhere}
 .buy-more{margin:0 0 10px; border:2px solid var(--ink); border-radius:10px; padding:8px 12px}
 .buy-more summary{font-weight:900; cursor:pointer}
 .buy-more ol, .buy-more ul{margin:8px 0 0; padding-left:1.3em}
@@ -1851,7 +1848,7 @@ footer a{color:var(--ink); font-weight:700}
   </div>
 </div>
 
-<!-- 完整版預購／購買（中文版；預購與販售期間都是每台裝置一天跳一次） -->
+<!-- 完整版宣傳公告（中文版；每台裝置一天最多跳一次） -->
 <div class="modal" id="buyModal" hidden role="dialog" aria-modal="true" aria-labelledby="buyTitle">
   <div class="modal-box">
     <div class="modal-head"><b id="buyTitle"></b><button type="button" class="fc-x" id="buyClose" aria-label="close">✕</button></div>
@@ -1860,6 +1857,7 @@ footer a{color:var(--ink); font-weight:700}
     </div>
     <div class="notice-btns">
       <a class="btn btn-brick" id="buyDm" target="_blank" rel="noopener"></a>
+      <a class="btn" id="buyShare" target="_blank" rel="noopener" hidden>去分享</a>
       <button type="button" class="btn" id="buyLater">先不用</button>
     </div>
   </div>
@@ -2202,30 +2200,13 @@ const NOTICE = {
   }
 };
 
-/* ===== 完整版購買視窗與下載區按鈕的文字（只有中文）===== */
-const BUY_NOTES = `<ul><li>限購買者本人使用；學校或補習班多位老師使用請另外洽詢</li><li>自建規則：PowerPoint 按「校正讀音」套用；Word 打字時不會自動套用，要按「套用我的規則」</li><li>Pages、Numbers、Keynote 裝字體就能用，完整版小工具製作中</li><li>已經裝舊版小工具的老師可以繼續使用，請不要用簡易版覆蓋</li></ul>`;
-const BUY_FEATURES = `<ul class="nt-list"><li>✅ PowerPoint＋Word 兩個小工具</li><li>✅ 單字更換讀音、輪流換讀音、一鍵換字型</li><li>✅ 加入我的規則，不用等字體更新</li></ul>`;
-const BUY = {
-  pre: {
-    bar: "📢 GT小工具完整版預購中，12/24 截止", title: "🎉 GoodTeacher 完整版小工具，開放預購！",
-    card: "預購價 NT$1,800（原價 2,500）・付款後寄送檔案", badge: "預購中", dm: "私訊我預購",
-    body: `<p>讀音不是你要的？<br>自己建規則，實現<b>讀音自由</b>！</p>${BUY_FEATURES}
-<p>💰 原價 NT$2,500 → <b>預購價 NT$1,800</b><br>📌 12/24（含）前分享預購貼文到 IG、FB 或 Threads 並 tag 我，且完成付款<br>☕ 曾經小額捐款的老師，可再折抵捐款金額<br>📦 12/25 寄出檔案<br>💻 適用 Windows、Mac</p>
-<p>字體和 PowerPoint 簡易版維持免費。</p>`,
-    detail: `<ol><li>分享預購貼文到 IG、FB 或 Threads，並 tag 我</li><li>私訊我：分享截圖、授權姓名、收件 Email（有捐款過再附後 5 碼）</li><li>我回覆應付金額和匯款方式</li><li>12/24（含）前完成付款，12/25 寄出檔案</li></ol>${BUY_NOTES}`
-  },
-  sale: {
-    bar: "📢 GT小工具完整版販售中，讀音自己決定", title: "✏️ 讀音，這次你說了算",
-    card: "NT$2,500・直接在簡報和文件裡改讀音", badge: "販售中", dm: "私訊我購買",
-    body: `<p>備課時是不是常常這樣：<br>打好字 → 發現讀音不是你要的 → 開網頁改 → 再貼回來</p>
-<p>完整版小工具讓你<b>直接在 PowerPoint 和 Word 裡改好</b>。</p>
-<ul class="nt-list"><li>✅ 單字更換讀音：點一下就換</li><li>✅ 加入我的規則：把你的教法存起來</li><li>✅ 標記修改讀音：改過哪些字一眼看到</li><li>✅ 一鍵換字型：文楷、正楷、注音</li></ul>
-<p>💰 NT$2,500（PowerPoint＋Word）<br>📦 確認收款後 3 天內寄出<br>💻 適用 Windows、Mac</p>
-<p>字體和 PowerPoint 簡易版維持免費。</p>`,
-    detail: `<ol><li>私訊我：授權姓名、收件 Email</li><li>我回覆匯款方式</li><li>確認收款後 3 天內寄出檔案</li></ol>${BUY_NOTES}`
-  }
-};
-const buyNow = () => BUY[isPresale() ? "pre" : "sale"];
+/* ===== 完整版宣傳公告（只有中文版）：內容在後台「彈跳公告」分頁編輯，預設值在 popup.js ===== */
+let POPUPS = GTPopup.DEFAULTS;
+try { const c = JSON.parse(localStorage.getItem("gt-popups")); if (Array.isArray(c)) POPUPS = c; } catch(e){}
+// 預覽某一天會看到什麼：網址後面加 ?date=2026-12-25
+const popupDay = () => { try { const d = new URLSearchParams(location.search).get("date"); if (/^\d{4}-\d\d-\d\d$/.test(d)) return d; } catch(e){} return todayTW(); };
+const popupNow = () => GTPopup.pick(POPUPS, popupDay());
+let popupsReady; const popupsLoaded = new Promise(r => { popupsReady = r; setTimeout(r, 3500); });   // 讀不到就用上次的內容
 
 /* ===== 回饋專區的選項（要改選項名稱改這裡） ===== */
 const FB = {
@@ -2410,14 +2391,20 @@ function render(){
   const f = fontNow();
   const phase = isFreeNow() ? "after" : "before";
   const selling = lang === "zh" && isFreeNow();
-  document.getElementById("ntBarText").textContent = selling ? buyNow().bar : t(NOTICE.bar[phase]);
+  const pop = selling ? popupNow() : null;
+  document.querySelector(".nt-bar").hidden = selling && !(pop && pop.bar);
+  document.getElementById("ntBarText").textContent = selling ? (pop ? pop.bar : "") : t(NOTICE.bar[phase]);
   document.getElementById("ntOpen").textContent = selling ? "看詳細說明" : t(UI.ntOpen);
-  document.getElementById("buyTitle").textContent = buyNow().title;
-  document.getElementById("buyBody").innerHTML = buyNow().body;
-  document.getElementById("buyDetail").innerHTML = buyNow().detail;
-  document.getElementById("buyDm").textContent = buyNow().dm;
-  document.getElementById("buyDm").href = BUY_DM_URL;
   document.getElementById("ntBody").innerHTML = `<p>${t(NOTICE.hello)}</p><p>${t(NOTICE.lead[phase])}</p>${t(NOTICE.body)}`;
+  if (pop){
+    document.getElementById("buyTitle").textContent = pop.title;
+    document.getElementById("buyBody").innerHTML = GTPopup.fmt(pop.body);
+    document.getElementById("buyDetail").innerHTML = GTPopup.fmt(pop.detail);
+    document.getElementById("buyMore").hidden = !pop.detail;
+    const dm = document.getElementById("buyDm"), sh = document.getElementById("buyShare");
+    dm.textContent = pop.dm || "私訊我"; dm.href = GTPopup.safeUrl(pop.dmUrl) || GTPopup.IG_DM;
+    const share = GTPopup.safeUrl(pop.shareUrl); sh.hidden = !share; if (share) sh.href = share; else sh.removeAttribute("href");
+  } else if (selling) document.getElementById("buyModal").hidden = true;
   document.getElementById("fontMeta").innerHTML =
     `<span class="pill">${esc(t(UI.updated))} ${esc(f.updated)}</span>`;
   document.getElementById("fontDesc").textContent = t(f.desc);
@@ -2426,7 +2413,7 @@ function render(){
     if (d.id === "full" && selling && !off)
       return `<button type="button" class="dl dl-buy" data-buy>
       <span class="ic">🛒</span>
-      <span><b>完整版小工具（PowerPoint＋Word） <em class="ver">${buyNow().badge}</em></b><small>${buyNow().card}</small></span>
+      <span><b>完整版小工具（PowerPoint＋Word）${pop && pop.badge ? ` <em class="ver">${esc(pop.badge)}</em>` : ""}</b><small>${esc((pop && pop.card) || "私訊我了解與購買")}</small></span>
     </button>`;
     const gated = !!d.url && !off && subLocked("dl-" + d.id);
     const ok = !!d.url && !off && !gated;
@@ -2615,7 +2602,7 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   // 完整版購買視窗（中文版）
   const bm = document.getElementById("buyModal"), more = document.getElementById("buyMore");
   const selling = () => lang === "zh" && isFreeNow();
-  const openBuy = detail => { more.open = !!detail; bm.hidden = false; document.getElementById("buyClose").focus(); };
+  const openBuy = detail => { if (!popupNow()) return window.open(GTPopup.IG_DM, "_blank", "noopener"); more.open = !!detail; bm.hidden = false; document.getElementById("buyClose").focus(); };
   const closeBuy = () => { bm.hidden = true; try { localStorage.setItem("gt-buy-notice", todayTW()); } catch(e){} };
   document.getElementById("buyClose").addEventListener("click", closeBuy);
   document.getElementById("buyLater").addEventListener("click", closeBuy);
@@ -2624,13 +2611,17 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   addEventListener("keydown", e => { if (e.key === "Escape" && !bm.hidden) closeBuy(); });
   document.getElementById("dlList").addEventListener("click", e => { if (e.target.closest("[data-buy]")) openBuy(true); });
   let buySeen = ""; try { buySeen = localStorage.getItem("gt-buy-notice") || ""; } catch(e){}
-  setTimeout(() => {     // 等下面 init() 決定好語言再判斷要跳哪一個
-    if (selling()){
-      if (buySeen !== todayTW()) openBuy(false);
-      else if (!seen) wm.hidden = false;
-    }
-    else if (ntSeen !== ntMark()) nm.hidden = false;
+  const otherNotice = () => {
+    if (ntSeen !== ntMark()) nm.hidden = false;
     else if (!seen) wm.hidden = false;     // 兩個視窗不連著跳
+  };
+  setTimeout(() => {     // 等下面 init() 決定好語言再判斷要跳哪一個
+    if (!selling()) return otherNotice();
+    popupsLoaded.then(() => {
+      if (!selling() || document.querySelector(".modal:not([hidden])")) return;   // 正在看別的視窗就不打斷
+      if (popupNow() && buySeen !== todayTW()) openBuy(false);
+      else if (!seen) wm.hidden = false;
+    });
   }, 0);
   document.getElementById("ntOk").addEventListener("click", closeNotice);
   document.getElementById("ntOpen").addEventListener("click", () => { if (selling()) return openBuy(true); nm.hidden = false; document.getElementById("ntOk").focus(); });
@@ -3201,6 +3192,14 @@ try {
         return snap.docs.map(d => { const x = d.data(); return { id: d.id, plan: x.plan, method: x.method, status: x.status, ts: tms(x.createdAt) || Date.now() }; }).sort((a, b) => b.ts - a.ts);
       }
     };
+    // 宣傳公告：portalPublic/popups；還沒在後台存過就用 popup.js 的預設
+    getDoc(doc(db, "portalPublic", "popups")).then(d => {
+      if (d.exists() && Array.isArray(d.data().list)) {
+        POPUPS = d.data().list;
+        try { localStorage.setItem("gt-popups", JSON.stringify(POPUPS)); } catch(e){}
+        render();
+      }
+    }).catch(err => console.warn("popups", err.code)).finally(() => popupsReady());
     if (window.initSub) window.initSub();
   }
 } catch (e) { console.warn("stats off", e); }

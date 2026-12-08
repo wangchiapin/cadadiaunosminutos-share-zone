@@ -202,6 +202,15 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   .pl-cols.fit .pl-panel>.box.chart{flex:0 0 auto}
   .pl-cols.fit .pl-panel>p.msg{flex:0 0 auto;margin:6px 0 0;font-size:.72rem;line-height:1.35}
 }
+  .pop-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+  .pop-item .row{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+  .pop-form label{display:block;margin:0 0 10px;font-weight:700}
+  .pop-form input:not([type=checkbox]),.pop-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px}
+  .pop-mask{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+  .pop-mask[hidden]{display:none}
+  .pop-view{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#222;border-radius:14px;padding:16px 18px;box-sizing:border-box;overflow-wrap:anywhere}
+  .pop-view .fake{display:inline-block;border:2px solid #222;border-radius:10px;padding:6px 14px;margin:0 8px 8px 0;font-weight:700}
+  .pop-view .part{border-top:1px dashed #999;margin-top:12px;padding-top:8px}
 </style>
 </head>
 <body>
@@ -221,6 +230,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
     <button data-tab="reports">🚩 問題回報<span id="bbrCount"></span></button>
     <button data-tab="sub">⭐ 訂閱管理<span class="dot" id="subDot" hidden></span></button>
     <button data-tab="dl">⬇ 字體下載</button>
+    <button data-tab="popup">📢 彈跳公告</button>
   </nav>
 
   <section class="tabpane cols" data-pane="stats">
@@ -330,6 +340,13 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   </div>
   </section>
 
+  <section class="tabpane" data-pane="popup">
+  <h2>彈跳公告</h2>
+  <p class="note">首頁中文版的宣傳視窗。按「儲存」後馬上生效，不用推送。期間內有好幾則時，只顯示開始日期最新的一則；每台裝置一天最多跳一次（當天改內容不會再跳）。</p>
+  <div class="box" id="popBox"><p class="msg">請先到「回饋專區」分頁用 Google 登入。</p></div>
+  <div class="pop-mask" id="popMask" hidden><div class="pop-view" id="popView"></div></div>
+  </section>
+
   <section class="tabpane" data-pane="dl">
   <h2>字體實際下載（GitHub Releases）</h2>
   <div class="row">
@@ -343,7 +360,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 <script>
 /* ---- 分頁（網址 #sub 之類可直接開到某一頁；記住上次的分頁）---- */
 (function(){
-  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "sub", "dl"];
+  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "sub", "dl", "popup"];
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   function showTab(t, push){
@@ -414,6 +431,7 @@ loadReleases();
 </script>
 
 <script src="firebase-config.js"></script>
+<script src="popup.js"></script>
 <script type="module">
 const tiles = document.getElementById("tiles"), days = document.getElementById("days"), clicks = document.getElementById("clicks");
 const fail = msg => { for (const el of [tiles, days, clicks]) el.innerHTML = `<p class="msg">${msg}</p>`; };
@@ -1224,9 +1242,101 @@ try {
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 30000) checkNew(); });
         setInterval(checkNew, 5 * 60 * 1000);
 
+        /* ---- 彈跳公告：整份清單存在 portalPublic/popups（大家可讀，只有管理員能寫） ---- */
+        const popBox = document.getElementById("popBox"), popMask = document.getElementById("popMask"), popView = document.getElementById("popView");
+        const popRef = doc(db, "portalPublic", "popups");
+        const FIELDS = [["name","公告名稱（只有你看得到）","text"],["start","開始日期","date"],["end","結束日期（當天仍顯示；空白＝一直顯示）","date"],
+          ["title","視窗標題","text"],["body","視窗內文（空一行分段；**文字** 會變粗體）","area"],["detail","購買步驟與注意事項（可留空）","area"],
+          ["bar","下載區上方公告條（可留空）","text"],["badge","下載按鈕小標籤，例如「預購中」","text"],["card","下載按鈕說明文字","text"],
+          ["dm","主要按鈕文字","text"],["dmUrl","主要按鈕連結（https:// 開頭）","url"],["shareUrl","「去分享」按鈕連結（空白就不顯示按鈕）","url"]];
+        let POPS = null, popEdit = null, popMsg = "", popSaved = true;
+        const todayTW = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+        const readPops = async () => {
+          const d = await withTimeout(getDocSeen(popRef));
+          popSaved = d.exists() && Array.isArray(d.data().list);
+          return popSaved ? d.data().list : GTPopup.DEFAULTS.map(x => ({ ...x }));
+        };
+        function popState(p){
+          const day = todayTW();
+          if (p.enabled === false) return "⏸ 已停用";
+          if (p.start > day) return "🕒 還沒開始";
+          if (p.end && p.end < day) return "⌛ 已結束";
+          return GTPopup.pick(POPS, day) === p ? "🟢 首頁顯示中" : "🟡 期間內，但被開始日期較新的公告蓋過";
+        }
+        function drawPop(){
+          if (!me) { popBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; return; }
+          if (!POPS) { popBox.innerHTML = `<p class="msg">${esc(popMsg || "讀取中…")}</p>`; return; }
+          const note = popMsg ? `<p class="msg" role="status">${esc(popMsg)}</p>` : "";
+          if (popEdit) {
+            popBox.innerHTML = `<form class="pop-form" id="popForm" novalidate>${FIELDS.map(([k, label, type]) =>
+              `<label>${esc(label)}${type === "area" ? `<textarea name="${k}" rows="9">${esc(popEdit[k] || "")}</textarea>` : `<input name="${k}" type="${type}" value="${esc(popEdit[k] || "")}">`}</label>`).join("")}
+              <label><input type="checkbox" name="enabled" ${popEdit.enabled === false ? "" : "checked"}> 啟用</label>
+              <div class="row"><button type="submit">儲存</button> <button type="button" data-pa="preview-form">預覽</button> <button type="button" data-pa="cancel">取消</button></div></form>${note}`;
+            return;
+          }
+          popBox.innerHTML = (popSaved ? "" : `<p class="msg">目前首頁使用的是預設的兩則；儲存任何一次後就以這裡為準。</p>`) +
+            POPS.map((p, i) => `<div class="pop-item"><b>${esc(p.name)}</b>　${popState(p)}<br><small>${esc(p.start)} ～ ${esc(p.end || "不限")}｜${esc(p.title)}</small>
+              <div class="row">${[["edit","編輯"],["preview","預覽"],["toggle", p.enabled === false ? "啟用" : "停用"],["copy","複製"],["delete","刪除"]].map(([a, n]) => `<button type="button" data-pa="${a}" data-i="${i}">${n}</button>`).join("")}</div></div>`).join("") +
+            `<div class="row"><button type="button" data-pa="new">＋ 新增公告</button></div>${note}`;
+        }
+        async function loadPop(){
+          popEdit = null; popMsg = "";
+          try { POPS = await readPops(); } catch (err) { POPS = null; popMsg = `讀不到公告（${err.code || err.message}）`; }
+          drawPop();
+        }
+        // 儲存前重新讀一次，避免蓋掉另一台裝置剛改的內容
+        async function savePops(change, done){
+          try {
+            const list = change(await readPops());
+            await setDocSw(popRef, { list, updatedAt: serverTimestamp() });
+            POPS = list; popSaved = true; popEdit = null; popMsg = done;
+          } catch (err) { popMsg = `儲存失敗（${err.code || err.message}），內容還沒存進去。`; }
+          drawPop();
+        }
+        const formData = () => {
+          const f = document.getElementById("popForm"), o = { id: popEdit.id, enabled: f.elements.enabled.checked };
+          FIELDS.forEach(([k]) => o[k] = f.elements[k].value.trim());
+          return o;
+        };
+        function showPreview(p){
+          popView.innerHTML = `<h3>${esc(p.title)}</h3>${GTPopup.fmt(p.body)}
+            ${p.detail ? `<details><summary><b>購買步驟與注意事項</b></summary>${GTPopup.fmt(p.detail)}</details>` : ""}
+            <div><span class="fake">${esc(p.dm || "私訊我")}</span>${p.shareUrl ? `<span class="fake">去分享</span>` : ""}<span class="fake">先不用</span></div>
+            <div class="part"><small>公告條</small><br>${esc(p.bar || "（不顯示）")}</div>
+            <div class="part"><small>下載按鈕</small><br><b>完整版小工具（PowerPoint＋Word）</b> ${esc(p.badge)}<br>${esc(p.card || "私訊我了解與購買")}</div>
+            <div class="row" style="margin-top:12px"><button type="button" id="popClose">關閉預覽</button></div>`;
+          popMask.hidden = false;
+          document.getElementById("popClose").onclick = () => { popMask.hidden = true; };
+        }
+        popBox.addEventListener("submit", e => {
+          e.preventDefault();
+          const o = formData();
+          const bad = !o.name || !o.title || !o.body || !o.start ? "公告名稱、開始日期、標題、內文都要填。"
+            : o.end && o.end < o.start ? "結束日期不能比開始日期早。"
+            : ["dmUrl", "shareUrl"].some(k => o[k] && !GTPopup.safeUrl(o[k])) ? "連結要用 https:// 開頭。" : "";
+          popEdit = o;
+          if (bad) { popMsg = bad; return drawPop(); }
+          savePops(list => list.some(x => x.id === o.id) ? list.map(x => x.id === o.id ? o : x) : [...list, o], "已儲存，首頁重新整理就會看到。");
+        });
+        popBox.addEventListener("click", e => {
+          const b = e.target.closest("button[data-pa]"); if (!b) return;
+          const a = b.dataset.pa, p = POPS[+b.dataset.i], newId = () => "p" + Date.now();
+          popMsg = "";
+          if (a === "preview-form") return showPreview(formData());
+          if (a === "preview") return showPreview(p);
+          if (a === "cancel") { popEdit = null; return drawPop(); }
+          if (a === "edit") popEdit = { ...p };
+          if (a === "copy") popEdit = { ...p, id: newId(), name: p.name + "（複製）", enabled: false };
+          if (a === "new") popEdit = { id: newId(), enabled: true, start: todayTW(), dm: "私訊我", dmUrl: GTPopup.IG_DM };
+          if (a === "toggle") return savePops(list => list.map(x => x.id === p.id ? { ...x, enabled: x.enabled === false } : x), "已更新。");
+          if (a === "delete") { if (confirm(`確定刪除「${p.name}」？刪除後無法復原。`)) savePops(list => list.filter(x => x.id !== p.id), "已刪除。"); return; }
+          drawPop();
+        });
+
         onAuthStateChanged(auth, user => {
           me = user || null;
           drawSw(); drawCs();
+          if (user) loadPop(); else { POPS = null; popMsg = ""; drawPop(); }
           SEEN = null; Object.values(FRESH).forEach(m => m.clear());
           if (user) {
             Promise.all([loadNotes(user), loadFeedback(), pullSeen()]).then(() => { if (me === user) { lastCheck = Date.now(); refreshDots(); showSeenErr(); } });
