@@ -81,6 +81,7 @@
 ## 老師管理中心遊戲開關（stats.html#sub）
 - 「🔧 老師管理中心遊戲開關」分頁：勾選＝該遊戲在老師管理中心維修中，一般老師看不到卡片。
 - 寫入 Firestore `portalStatus/center-<corre|colores|bbk|dragon|ba|bei|rayo>`，`{off:true}`；沒有文件＝開放（把、被、天打雷劈例外：沒有文件＝維修中）。只有 a2224907@gmail.com 能寫（沿用現有規則）。
+- 2026-12-10：同一個分頁分成「遊戲」「小工具」兩組。小工具的文件是 `center-tool-<gram|pinyin|lookup|story|bubble>`（語法練習單、漢字加拼音、課堂速查、造句小劇場、泡泡字詞）；關閉＝其他老師的卡片顯示「即將開放」、沒有連結，管理員照常能開。沒有文件＝開放，只有泡泡字詞（`tool-bubble`）例外：沒有文件＝未開放。新增小工具要同步改 `CS` 清單和 profesor 的 `TOOLS`。
 - 管理者自己的管理中心不受影響，照常使用。
 
 ## 宣傳彈跳公告

@@ -1098,15 +1098,16 @@ try {
         /* ---- 老師管理中心的遊戲開關（也存在 portalStatus：文件 center-遊戲代號，off:true＝維修中、off:false＝開放；
                  沒有文件時＝開放。任何人可讀，只有你能寫；老師管理中心開啟時讀這幾筆） ---- */
         const csBox = document.getElementById("csBox");
-        const CS = [["corre", "📚 跑吧！漢字", false], ["colores", "🎨 色數消消樂", false], ["bbk", "📐 比比看", false], ["dragon", "🐉 墨龍飛天", false], ["ba", "🤲 把（oración con 把）", true], ["bei", "🧲 被（oración con 被）", true], ["rayo", "⚡ 天打雷劈（¡Cuidado con el rayo!）", true]];   // 第三個值＝沒有開關資料時的預設：true＝維修中
+        const CS = [["corre", "📚 跑吧！漢字", false], ["colores", "🎨 色數消消樂", false], ["bbk", "📐 比比看", false], ["dragon", "🐉 墨龍飛天", false], ["ba", "🤲 把（oración con 把）", true], ["bei", "🧲 被（oración con 被）", true], ["rayo", "⚡ 天打雷劈（¡Cuidado con el rayo!）", true],
+          ["tool-gram", "📝 語法練習單", false], ["tool-pinyin", "🔤 漢字加拼音", false], ["tool-lookup", "🔍 課堂速查", false], ["tool-story", "🎭 造句小劇場", false], ["tool-bubble", "🫧 泡泡字詞", true]];   // 第三個值＝沒有開關資料時的預設：true＝維修中／未開放；tool- 開頭的是小工具（寫入 center-tool-<代號>）
         let CSV = {}, csLoaded = false, csMsg = "";
         const csOff = ([g, , def]) => ("center-" + g) in CSV ? CSV["center-" + g] : def;
         function drawCs(){
           csBox.innerHTML = (me ? "" : `<p class="msg">請先到「回饋專區」分頁用 Google 登入才能修改開關。</p>`) +
-            `<div class="sw-group">${CS.map(it => {
-              const off = csOff(it);
-              return `<label class="sw-item${off ? " off" : ""}"><input type="checkbox" data-cs="${it[0]}" ${off ? "" : "checked"} ${me && csLoaded ? "" : "disabled"}><span>${esc(it[1])}</span>${off ? "<em>🔧 維修中</em>" : ""}</label>`;
-            }).join("")}</div>` + (csMsg ? `<p class="msg">${esc(csMsg)}</p>` : "");
+            [["遊戲", it => !it[0].startsWith("tool-")], ["小工具", it => it[0].startsWith("tool-")]].map(([title, pick]) => `<div class="sw-group"><h3>${title}</h3>${CS.filter(pick).map(it => {
+              const off = csOff(it), tool = it[0].startsWith("tool-");
+              return `<label class="sw-item${off ? " off" : ""}"><input type="checkbox" data-cs="${it[0]}" ${off ? "" : "checked"} ${me && csLoaded ? "" : "disabled"}><span>${esc(it[1])}</span>${off ? `<em>${tool ? "🔒 未開放（只有你看得到）" : "🔧 維修中"}</em>` : ""}</label>`;
+            }).join("")}</div>`).join("") + (csMsg ? `<p class="msg">${esc(csMsg)}</p>` : "");
         }
         async function loadCs(){
           try {
@@ -1122,7 +1123,7 @@ try {
           try {
             await setDocSw(doc(db, "portalStatus", "center-" + g), { off });
             CSV["center-" + g] = off;
-            csMsg = `已${off ? "關閉（老師管理中心顯示維修中）" : "開啟"}：${g}`;
+            csMsg = `已${off ? (g.startsWith("tool-") ? "關閉（其他老師看到即將開放，只有你能開）" : "關閉（老師管理中心顯示維修中）") : "開啟"}：${g}`;
           } catch (err) { csMsg = `儲存失敗（${err.code || err.message}）：請確認登入的是你的管理員帳號。`; }
           drawCs();
         });
