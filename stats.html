@@ -1792,10 +1792,10 @@ function render() {
   h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">玩家（一台裝置算一位；點一列看每一局）</summary><div class="box scr" style="--n:10"><table id="plPlayers"><tr><th>玩家</th><th class="l">地點</th><th>局數</th><th>玩完</th><th>沒玩完</th><th class="l">玩過的遊戲</th><th>最近一次</th></tr>` +
     (pl.length ? pl.map((r, i) => `<tr class="plp" data-i="${i}" style="cursor:pointer"><td>${esc(label(r))}</td>${place(dtz.get(r.uid))}<td>${r.n}</td><td>${r.d}</td><td>${r.n - r.d}</td><td class="l" title="${esc([...r.games].map(gname).join("、"))}">玩過 ${r.games.size} 款</td><td>${esc(tm(r.last))}</td></tr>`).join("") : `<tr><td colspan="7" class="msg">沒有符合的玩家。</td></tr>`) +
     `</table></div></details>`;
-  // 最近的局
-  const recent = [...pf].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 25);
-  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">最近 ${recent.length} 局</summary><div class="box scr"><table><tr><th>開始時間</th><th class="l">遊戲</th><th class="l">關卡</th><th class="l">玩家</th><th class="l">地點</th><th class="l">狀態</th><th>分數</th><th>秒</th></tr>` +
-    recent.map(p => `<tr><td>${esc(tm(p.t))}</td><td class="l game">${esc(gname(p.game))}</td><td class="l">${esc(p.level)}</td><td class="l">${esc(p.name || "匿名（" + String(p.uid).slice(-4) + "）")}</td>${place(p.tz || dtz.get(p.uid))}<td class="l">${p.done ? "✅ 玩完" : "⏸ 沒玩完"}</td><td>${p.score ?? ""}</td><td>${p.secs ?? ""}</td></tr>`).join("") + `</table></div></details>`;
+  // 今天的局（台灣時間；不管上面選哪個日期範圍，這張表固定只列今天，全部列出、框內捲動）
+  const today = dayStr(0), recent = pf.filter(p => p.day === today).sort((a, b) => (b.t || 0) - (a.t || 0));
+  h += `<details open style="margin:14px 0 0"><summary style="margin:0 0 6px;font-size:1rem;cursor:pointer;user-select:none">今天 ${recent.length} 局</summary><div class="box scr" style="--n:13"><table><tr><th>開始時間</th><th class="l">遊戲</th><th class="l">關卡</th><th class="l">玩家</th><th class="l">地點</th><th class="l">狀態</th><th>分數</th><th>秒</th></tr>` +
+    recent.map(p => `<tr><td>${esc(tm(p.t))}</td><td class="l game">${esc(gname(p.game))}</td><td class="l">${esc(p.level)}</td><td class="l">${esc(p.name || "匿名（" + String(p.uid).slice(-4) + "）")}</td>${place(p.tz || dtz.get(p.uid))}<td class="l">${p.done ? "✅ 玩完" : "⏸ 沒玩完"}</td><td>${p.score ?? ""}</td><td>${p.secs ?? ""}</td></tr>`).join("") + (recent.length ? "" : `<tr><td colspan="8" class="msg">今天還沒有紀錄。</td></tr>`) + `</table></div></details>`;
   $("plBox").innerHTML = h;
   { // 版面：三欄（第一欄：總表＋來源；第二欄：每天＋幾點；第三欄：玩家＋最近）；窄一點的螢幕自動變兩欄或一欄
     const pb = $("plBox"), ds = [...pb.querySelectorAll(":scope > details")].map(d => {   // details 改成一般區塊（才能在欄內撐滿高度）；點標題仍可收合
