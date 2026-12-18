@@ -1255,7 +1255,7 @@ try {
         const readPops = async () => {
           const d = await withTimeout(getDocSeen(popRef));
           popSaved = d.exists() && Array.isArray(d.data().list);
-          return popSaved ? d.data().list : GTPopup.DEFAULTS.map(x => ({ ...x }));
+          return popSaved ? GTPopup.upgrade(d.data().list) : GTPopup.DEFAULTS.map(x => ({ ...x }));
         };
         function popState(p){
           const day = todayTW();

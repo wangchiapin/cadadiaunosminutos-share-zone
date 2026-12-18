@@ -39,6 +39,29 @@ const FREE_SWITCH = Date.parse("2026-12-01T00:00:00+08:00");
 const PREVIEW_AFTER = (() => { try { return new URLSearchParams(location.search).get("preview") === "after"; } catch(e){ return false; } })();
 const isFreeNow = () => PREVIEW_AFTER || Date.now() >= FREE_SWITCH;
 
+/* ===== 兩套小工具開賣：到這一天（台灣時間）自動換版 =====
+   免費下載只留文楷拼音、PPT 簡易版、安裝說明；購買改填 Google 表單。下載區內容在 CONFIG.fontSale。
+   預覽：網址後面加 ?date=2026-12-25（只影響自己的瀏覽器） */
+const SALE_DAY = "2026-12-25";
+const isSaleNow = () => isFreeNow() && popupDay() >= SALE_DAY;
+
+/* ===== 推薦碼：分享網址用 ?ref=代號#font，記 30 天，打開購買表單時自動填入「推薦人」 =====
+   代號只能用英文、數字、- 和 _。換新表單時要改 popup.js 的 BUY_FORM 和下面的 REF_ENTRY。 */
+const REF_ENTRY = "entry.1474230529", REF_DAYS = 30;
+(() => { try {
+  const c = new URLSearchParams(location.search).get("ref");
+  if (c && /^[\w-]{1,30}$/.test(c)) localStorage.setItem("gt-ref", JSON.stringify({ c, t: Date.now() }));
+} catch(e){} })();
+const refCode = () => { try {
+  const r = JSON.parse(localStorage.getItem("gt-ref"));
+  return r && /^[\w-]{1,30}$/.test(r.c) && Date.now() - r.t < REF_DAYS * 864e5 ? r.c : "";
+} catch(e){ return ""; } };
+const withRef = url => {       // 只有購買表單的連結會加推薦碼
+  if (!GTPopup.isBuyForm(url)) return url;
+  const c = refCode();
+  return GTPopup.BUY_FORM + (c ? "?usp=pp_url&" + REF_ENTRY + "=" + encodeURIComponent(c) : "");
+};
+
 
 /* ===== 下載連結指到「固定的 Release」（不是「最新」）=====
    換版前指 RELEASE_BEFORE，換版（FREE_SWITCH）後自動指 RELEASE_AFTER。
@@ -1307,6 +1330,28 @@ const CONFIG = {
         notes: { zh: "下載內容改為免費簡易版（三種字體＋PowerPoint 簡易版小工具）。", es: "Las descargas pasan a la versión básica gratuita (tres fuentes y complemento básico de PowerPoint)." } }
     ]
   },
+  /* ---------------- 開賣後（SALE_DAY 起）字體區要換掉的內容；沒寫在這裡的沿用上面 ---------------- */
+  fontSale: {
+    intro: {
+      zh: "給中文老師做講義、簡報用。文楷拼音和 PowerPoint 簡易版免費下載。",
+      es: "Para profesores de chino que preparan fichas y presentaciones. La fuente WenKai Pinyin y el complemento básico de PowerPoint son gratuitos."
+    },
+    desc: {
+      zh: "GoodTeacher 字體會自動校正台灣讀音，簡體、繁體輸入法皆適用。在 Word、Keynote、Numbers、Pages 打字時，多音字會依內建規則自動校正；PowerPoint 要再安裝小工具。\n想直接更換讀音、建立自己的讀音規則，可以購買完整版小工具，並加贈文楷拼音、正楷拼音、正楷注音三種字體。詳細用法請看圖解安裝說明。",
+      es: "Las fuentes GoodTeacher corrigen automáticamente las lecturas según la pronunciación de Taiwán, con caracteres simplificados y tradicionales. En Word, Keynote, Numbers y Pages se corrigen al escribir; en PowerPoint hay que instalar además el complemento.\nLa versión completa permite cambiar lecturas y crear tus propias reglas, e incluye de regalo las tres fuentes: WenKai Pinyin, Kai Pinyin y Kai Zhuyin. Consulta la guía de instalación ilustrada para más detalles."
+    },
+    downloadIds: ["wenkai", "ppt0", "guide", "full"],
+    notes: {
+      wenkai: { zh: "免費。手寫感、適合講義。含字體檔與授權檔", es: "Gratis. Estilo manuscrito, ideal para fichas. Incluye la licencia" },
+      ppt0:   { zh: "免費。校正讀音、還原所有讀音", es: "Gratis. Corregir lecturas y restaurar todas las lecturas" },
+      guide:  { zh: "Windows 和 Mac 一步一步安裝", es: "Paso a paso para Windows y Mac (en chino)" },
+      full:   { zh: "", es: "Dos paquetes (PowerPoint + Word / Mac), NT$2,000 cada uno. Formulario en chino" }
+    },
+    changelog: [
+      { version: "2026-12-25", date: "",
+        notes: { zh: "完整版小工具開賣（PowerPoint＋Word、Mac 快速動作）。免費下載改為文楷拼音和 PowerPoint 簡易版。", es: "Ya está a la venta la versión completa (PowerPoint + Word y acciones rápidas para Mac). Descarga gratuita: WenKai Pinyin y complemento básico de PowerPoint." } }
+    ]
+  },
 
   /* ---------------- 支持 ---------------- */
   // 想加其他方式：複製一整段 { ... } 加在下面
@@ -1461,7 +1506,7 @@ section{padding:44px 0}
 .preview rt{font-size:.42em; font-weight:700; color:var(--red-deep)}
 .meta{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:14px}
 .pill{font-size:.8rem; font-weight:900; padding:2px 11px; border-radius:999px; border:2px solid var(--ink); background:var(--paper)}
-.font-desc{color:var(--ink-soft); margin:14px 0 0; text-align:left; font-size:.95rem}
+.font-desc{color:var(--ink-soft); white-space:pre-line; margin:14px 0 0; text-align:left; font-size:.95rem}
 
 .dl-list{display:flex; flex-direction:column; gap:12px; margin-bottom:22px}
 button.dl{width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer}
@@ -2185,11 +2230,18 @@ const termsText = o => (o[lang] ?? o.zh).replaceAll("{brand}", esc(t(CONFIG.site
 const NOTICE = {
   bar: {
     before: { zh: "📢 12/1 起，本站下載改為免費簡易版", es: "📢 Desde el 1 de diciembre, las descargas serán la versión básica gratuita" },
-    after:  { zh: "📢 本站下載已改為免費簡易版", es: "📢 Las descargas ya son la versión básica gratuita" }
+    after:  { zh: "📢 本站下載已改為免費簡易版", es: "📢 Las descargas ya son la versión básica gratuita" },
+    sale:   { zh: "📢 完整版小工具販售中", es: "📢 Ya está a la venta la versión completa" }
   },
   lead: {
     before: { zh: "<b>12/1 起</b>，本站下載將改為<b>免費簡易版</b>：", es: "<b>A partir del 1 de diciembre</b>, las descargas de este sitio pasarán a ser la <b>versión básica gratuita</b>:" },
-    after:  { zh: "本站下載已改為<b>免費簡易版</b>：", es: "Las descargas de este sitio ya son la <b>versión básica gratuita</b>:" }
+    after:  { zh: "本站下載已改為<b>免費簡易版</b>：", es: "Las descargas de este sitio ya son la <b>versión básica gratuita</b>:" },
+    sale:   { zh: "完整版小工具販售中，免費下載也有調整：", es: "Ya está a la venta la <b>versión completa</b>, y cambian las descargas gratuitas:" }
+  },
+  saleBody: {
+    zh: `<ul class="nt-list"><li>✅ 免費：文楷拼音字體、PowerPoint 簡易版小工具</li><li>🛒 完整版：PowerPoint＋Word、Mac 快速動作，加贈三種字體</li></ul>`,
+    es: `<ul class="nt-list"><li>✅ Gratis: fuente WenKai Pinyin y complemento básico de PowerPoint</li><li>🛒 Versión completa: PowerPoint + Word, o acciones rápidas para Mac (Keynote, Numbers, Pages), con las tres fuentes de regalo</li></ul>
+<p class="notice-warn">Si ya tienes instaladas las fuentes o el complemento, puedes seguir usándolos.</p>`
   },
   hello: { zh: "親愛的老師，謝謝你使用 GoodTeacher！", es: "¡Hola, profe! Gracias por usar GoodTeacher." },
   body: {
@@ -2202,10 +2254,24 @@ const NOTICE = {
 
 /* ===== 完整版宣傳公告（只有中文版）：內容在後台「彈跳公告」分頁編輯，預設值在 popup.js ===== */
 let POPUPS = GTPopup.DEFAULTS;
-try { const c = JSON.parse(localStorage.getItem("gt-popups")); if (Array.isArray(c)) POPUPS = c; } catch(e){}
+try { const c = JSON.parse(localStorage.getItem("gt-popups")); if (Array.isArray(c)) POPUPS = GTPopup.upgrade(c); } catch(e){}
 // 預覽某一天會看到什麼：網址後面加 ?date=2026-12-25
 const popupDay = () => { try { const d = new URLSearchParams(location.search).get("date"); if (/^\d{4}-\d\d-\d\d$/.test(d)) return d; } catch(e){} return todayTW(); };
 const popupNow = () => GTPopup.pick(POPUPS, popupDay());
+/* 開賣後：「支持」區和版權聲明的文字 */
+const SALE_SUPPORT = {
+  zh: "小遊戲、文楷拼音字體和 PowerPoint 簡易版都免費。如果它們對你有幫助，歡迎隨喜支持，讓我繼續做下去。謝謝你！",
+  es: "Los juegos, la fuente WenKai Pinyin y el complemento básico de PowerPoint son gratis. Si te resultan útiles, un pequeño aporte me ayuda a seguir creando. ¡Gracias!"
+};
+if (isSaleNow()) {
+  const sw = (o, k, a, b) => { o[k] = o[k].replace(a, b); };
+  sw(TERMS.short, "zh", "所有資源皆可<b>免費</b>用於學習與教學，<b>禁止轉賣</b>。", "小遊戲和免費下載的資源可<b>免費</b>用於學習與教學；完整版小工具需要購買。<b>所有資源禁止轉賣</b>。");
+  sw(TERMS.short, "es", "Todo es de uso <b>gratuito</b> para aprender y enseñar. <b>Prohibida su venta</b>.", "Los juegos y las descargas gratuitas son de uso <b>gratuito</b> para aprender y enseñar; la versión completa de los complementos es de pago. <b>Prohibida su reventa</b>.");
+  sw(TERMS.full, "zh", "<h5>四、", `<p>完整版小工具（PowerPoint、Word、Mac 快速動作）需要購買，只給購買者本人使用，禁止轉售、轉傳或分享檔案和序號。</p>\n<h5>四、`);
+  sw(TERMS.full, "es", "<h5>4. ", `<p>La versión completa (PowerPoint, Word y acciones rápidas para Mac) es de pago y de uso personal del comprador; no está permitido revender, reenviar ni compartir los archivos o el número de serie.</p>\n<h5>4. `);
+  sw(TERMS.welcome, "zh", "這裡的小遊戲和字體都可以<b>免費使用</b>", "這裡的小遊戲、文楷拼音字體和 PowerPoint 簡易版都可以<b>免費使用</b>");
+  sw(TERMS.welcome, "es", "Los juegos y las fuentes de este sitio son de <b>uso gratuito</b>", "Los juegos, la fuente WenKai Pinyin y el complemento básico de PowerPoint son de <b>uso gratuito</b>");
+}
 let popupsReady; const popupsLoaded = new Promise(r => { popupsReady = r; setTimeout(r, 3500); });   // 讀不到就用上次的內容
 
 /* ===== 回饋專區的選項（要改選項名稱改這裡） ===== */
@@ -2250,7 +2316,14 @@ function fontNow(){
   if (!isFreeNow()) return f;
   const n = CONFIG.fontFree, all = [...f.downloads, ...n.downloads];
   return { ...f, desc: n.desc, updated: RELEASE_AFTER, changelog: [...n.changelog, ...f.changelog],
-           downloads: n.downloadIds.map(id => all.find(d => d.id === id)) };
+           downloads: n.downloadIds.map(id => all.find(d => d.id === id)), ...(isSaleNow() ? saleFont(all, n, f) : {}) };
+}
+/* 開賣後的字體區 */
+function saleFont(all, n, f){
+  const s = CONFIG.fontSale;
+  return { desc: s.desc, changelog: [...s.changelog, ...n.changelog, ...f.changelog],
+           downloads: s.downloadIds.map(id => { const d = all.find(x => x.id === id);
+             return { ...d, note: s.notes[id] || d.note, url: id === "full" ? withRef(GTPopup.BUY_FORM) : d.url }; }) };
 }
 const t = v => (v == null ? "" : typeof v === "string" ? v : (v[lang] ?? v.zh ?? ""));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -2389,20 +2462,24 @@ function render(){
 
   // font
   const f = fontNow();
-  const phase = isFreeNow() ? "after" : "before";
+  const phase = isSaleNow() ? "sale" : isFreeNow() ? "after" : "before";
+  if (isSaleNow()){
+    document.querySelector('[data-i="fontIntro"]').textContent = t(CONFIG.fontSale.intro);
+    document.querySelector('[data-i="supportIntro"]').textContent = t(SALE_SUPPORT);
+  }
   const selling = lang === "zh" && isFreeNow();
   const pop = selling ? popupNow() : null;
   document.querySelector(".nt-bar").hidden = selling && !(pop && pop.bar);
   document.getElementById("ntBarText").textContent = selling ? (pop ? pop.bar : "") : t(NOTICE.bar[phase]);
   document.getElementById("ntOpen").textContent = selling ? "看詳細說明" : t(UI.ntOpen);
-  document.getElementById("ntBody").innerHTML = `<p>${t(NOTICE.hello)}</p><p>${t(NOTICE.lead[phase])}</p>${t(NOTICE.body)}`;
+  document.getElementById("ntBody").innerHTML = `<p>${t(NOTICE.hello)}</p><p>${t(NOTICE.lead[phase])}</p>${t(phase === "sale" ? NOTICE.saleBody : NOTICE.body)}`;
   if (pop){
     document.getElementById("buyTitle").textContent = pop.title;
     document.getElementById("buyBody").innerHTML = GTPopup.fmt(pop.body);
     document.getElementById("buyDetail").innerHTML = GTPopup.fmt(pop.detail);
     document.getElementById("buyMore").hidden = !pop.detail;
     const dm = document.getElementById("buyDm"), sh = document.getElementById("buyShare");
-    dm.textContent = pop.dm || "私訊我"; dm.href = GTPopup.safeUrl(pop.dmUrl) || GTPopup.IG_DM;
+    dm.textContent = pop.dm || "私訊我"; dm.href = withRef(GTPopup.safeUrl(pop.dmUrl) || GTPopup.IG_DM);
     const share = GTPopup.safeUrl(pop.shareUrl); sh.hidden = !share; if (share) sh.href = share; else sh.removeAttribute("href");
   } else if (selling) document.getElementById("buyModal").hidden = true;
   document.getElementById("fontMeta").innerHTML =
@@ -2413,7 +2490,7 @@ function render(){
     if (d.id === "full" && selling && !off)
       return `<button type="button" class="dl dl-buy" data-buy>
       <span class="ic">🛒</span>
-      <span><b>完整版小工具（PowerPoint＋Word）${pop && pop.badge ? ` <em class="ver">${esc(pop.badge)}</em>` : ""}</b><small>${esc((pop && pop.card) || "私訊我了解與購買")}</small></span>
+      <span><b>${isSaleNow() ? "購買完整版小工具" : "完整版小工具（PowerPoint＋Word）"}${pop && pop.badge ? ` <em class="ver">${esc(pop.badge)}</em>` : ""}</b><small>${esc((pop && pop.card) || "私訊我了解與購買")}</small></span>
     </button>`;
     const gated = !!d.url && !off && subLocked("dl-" + d.id);
     const ok = !!d.url && !off && !gated;
@@ -2596,7 +2673,7 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   const closeWelcome = () => { wm.hidden = true; try { localStorage.setItem(KEY, "1"); } catch(e){} };
   // 下載內容調整公告：換版前每天一次，換版後每台裝置一次
   const nm = document.getElementById("noticeModal");
-  const ntMark = () => PREVIEW_AFTER ? "preview-after" : isFreeNow() ? "after" : "before-" + todayTW();   // 預覽用另一個記號，不會影響 12/1 真正的公告顯示
+  const ntMark = () => PREVIEW_AFTER ? "preview-after" : isSaleNow() ? "sale" : isFreeNow() ? "after" : "before-" + todayTW();   // 預覽用另一個記號，不會影響 12/1 真正的公告顯示
   let ntSeen = ""; try { ntSeen = localStorage.getItem("gt-free-notice") || ""; } catch(e){}
   const closeNotice = () => { nm.hidden = true; try { localStorage.setItem("gt-free-notice", ntMark()); } catch(e){} };
   // 完整版購買視窗（中文版）
@@ -2795,7 +2872,8 @@ function renderFeedback(){
   const isFont = fbState.type === "font", isTool = fbState.type === "tool";
   document.getElementById("fbTargetLabel").textContent = t(isFont ? UI.fbWhichFont : isTool ? UI.fbWhichTool : UI.fbWhichGame);
   const targets = isFont
-    ? fontNow().downloads.filter(d => d.url && d.id !== "guide").map(d => ({ id: d.id, label: t(d.label) }))
+    ? (isSaleNow() ? ["wenkai", "kai", "zhuyin", "ppt0", "full"].map(id => [...CONFIG.font.downloads, ...CONFIG.fontFree.downloads].find(d => d.id === id))
+      : fontNow().downloads.filter(d => d.url && d.id !== "guide")).map(d => ({ id: d.id, label: t(d.label) }))
     : isTool
     ? CONFIG.tools.map(g => ({ id: "tool-" + g.id, label: t(g.title) }))
     : [...CONFIG.games.map(g => ({ id: g.id, label: t(g.title) })), { id: "site", label: t(UI.fbWholeSite) }];
@@ -3195,7 +3273,7 @@ try {
     // 宣傳公告：portalPublic/popups；還沒在後台存過就用 popup.js 的預設
     getDoc(doc(db, "portalPublic", "popups")).then(d => {
       if (d.exists() && Array.isArray(d.data().list)) {
-        POPUPS = d.data().list;
+        POPUPS = GTPopup.upgrade(d.data().list);
         try { localStorage.setItem("gt-popups", JSON.stringify(POPUPS)); } catch(e){}
         render();
       }

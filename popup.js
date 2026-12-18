@@ -2,6 +2,9 @@
    公告資料存在 Firebase 的 portalPublic/popups（後台「彈跳公告」分頁編輯）；還沒存過時用下面的預設兩則 */
 window.GTPopup = (() => {
   const IG_DM = "https://ig.me/m/cadadiaunosminutos_ben_chino";
+  // 購買表單（Google 表單的完整網址；推薦碼要用完整網址才能自動填入）
+  const BUY_FORM = "https://docs.google.com/forms/d/e/1FAIpQLScyI9Qflg7D1T2rZAHXmo-4d83NWuqLAXSWp81V4SbKT_8qvA/viewform";
+  const isBuyForm = u => String(u || "").startsWith(BUY_FORM) || /^https:\/\/forms\.gle\/(T3gSbDAqfCVJ3kPb7|WWpBfZtvtkmVNXM79)$/.test(String(u || ""));
   const DEFAULTS = [
   {
     "id": "pre",
@@ -21,18 +24,18 @@ window.GTPopup = (() => {
   },
   {
     "id": "sale",
-    "name": "販售版",
+    "name": "販售版（兩套）",
     "enabled": true,
     "start": "2026-12-25",
     "end": "",
     "title": "✏️ 讀音，這次你說了算",
-    "body": "備課時是不是常常這樣：\n打好字 → 發現讀音不是你要的 → 開網頁改 → 再貼回來\n\n完整版小工具讓你**直接在 PowerPoint 和 Word 裡改好**。\n\n✅ 單字更換讀音：點一下就換\n✅ 加入我的規則：把你的教法存起來\n✅ 標記修改讀音：改過哪些字一眼看到\n✅ 一鍵換字型：文楷、正楷、注音\n\n💰 NT$2,500（PowerPoint＋Word）\n📦 確認收款後 3 天內寄出\n💻 適用 Windows、Mac\n\n字體和 PowerPoint 簡易版維持免費。",
-    "detail": "1. 私訊我：授權姓名、收件 Email\n2. 我回覆匯款方式\n3. 確認收款後 3 天內寄出檔案\n\n・限購買者本人使用；學校或補習班多位老師使用請另外洽詢\n・自建規則：PowerPoint 按「校正讀音」套用；Word 打字時不會自動套用，要按「套用我的規則」\n・Pages、Numbers、Keynote 裝字體就能用，完整版小工具製作中\n・已經裝舊版小工具的老師可以繼續使用，請不要用簡易版覆蓋",
-    "bar": "📢 GT小工具完整版販售中，讀音自己決定",
+    "body": "讀音不是你要的？不用另開網頁、不用複製貼上，**直接在文件裡改好**，還能存成自己的規則。\n\n**A. PowerPoint＋Word 小工具**（Windows、Mac）\n原價 NT$2,500 → **優惠價 NT$2,000**\n\n**B. Mac 快速動作**（Keynote、Numbers、Pages，只有 Mac 可以用）\n原價 NT$2,500 → **優惠價 NT$2,000**\n\n🎁 加贈三種字體：文楷拼音、正楷拼音、正楷注音",
+    "detail": "1. 按「我要購買」，打開購買表單\n2. 看完說明後匯款，填寫帳號後 5 碼並送出\n3. 確認收款後 3 天內，檔案、序號和安裝說明書會寄到你的 Email\n\n・檔案和序號寄出後不能退款，請先下載免費的文楷拼音或 PowerPoint 簡易版試用\n・小工具和序號只給購買者本人使用\n・學校或補習班多位老師使用，請先私訊我",
+    "bar": "📢 GT 完整版小工具販售中，優惠價 NT$2,000",
     "badge": "販售中",
-    "card": "NT$2,500・直接在簡報和文件裡改讀音",
-    "dm": "私訊我購買",
-    "dmUrl": "https://ig.me/m/cadadiaunosminutos_ben_chino",
+    "card": "PowerPoint＋Word、Mac 快速動作，各 NT$2,000（原價 2,500）",
+    "dm": "我要購買",
+    "dmUrl": BUY_FORM,
     "shareUrl": ""
   }
 ];
@@ -45,5 +48,7 @@ window.GTPopup = (() => {
   const pick = (list, day) => (list || []).filter(p => isActive(p, day))
     .reduce((best, p) => (!best || p.start >= best.start ? p : best), null);
   const safeUrl = u => /^https:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
-  return { IG_DM, DEFAULTS, esc, fmt, isActive, pick, safeUrl };
+  // 後台存的「販售版」如果還是舊的（按鈕連到 IG），就換成上面的新內容；在後台改過表單連結後，就以後台為準
+  const upgrade = list => list.map(p => p.id === "sale" && p.dmUrl === IG_DM ? { ...DEFAULTS.find(d => d.id === "sale") } : p);
+  return { IG_DM, BUY_FORM, isBuyForm, upgrade, DEFAULTS, esc, fmt, isActive, pick, safeUrl };
 })();
