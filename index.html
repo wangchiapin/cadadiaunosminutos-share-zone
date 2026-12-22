@@ -2022,8 +2022,8 @@ const UI = {
   cmpFeat:    { zh: "功能", es: "Función" },
   cmpFree:    { zh: "免費", es: "Gratis" },
   cmpPro:     { zh: "訂閱", es: "Suscripción" },
-  cmpSum:     { zh: "免費版可以建立自己的題目、用連結讓學生練習；訂閱後可以開班級、自動收成績、看學生常錯的地方，還能做學習單。",
-                es: "Gratis puedes crear tus propios ejercicios y compartirlos con un enlace; con la suscripción puedes crear clases, recibir las notas automáticamente, ver los errores frecuentes de tus alumnos y hacer fichas." },
+  cmpSum:     { zh: "免費版可以建立自己的題目、用連結讓學生練習，還能開 1 個班級自動收成績；訂閱後有更多題庫和班級，還能看學生常錯的地方。",
+                es: "Gratis puedes crear tus propios ejercicios, compartirlos con un enlace y tener 1 clase con notas automáticas; con la suscripción tienes más bancos y clases y puedes ver los errores frecuentes de tus alumnos." },
   cmpGo:      { zh: "前往老師管理中心", es: "Ir al Centro del profesor" },
   subOnly:    { zh: "訂閱後使用", es: "Con suscripción" },
   subBadge:   { zh: "訂閱限定", es: "Solo suscripción" },
@@ -3061,11 +3061,12 @@ const CMP_ROWS = [
   [{ zh: "把、被 句庫", es: "把 y 被: bancos de frases" }, { zh: "每個遊戲 1 個，每庫 50 句，只能用試玩連結，固定 10 題", es: "1 banco por juego, 50 frases, solo enlace de prueba, 10 preguntas fijas" }, { zh: "每個遊戲 5 個，每庫 80 句，可選 10／20／30 題，有積木組句、可上傳圖片", es: "5 bancos por juego, 80 frases cada uno, 10/20/30 preguntas, armar frases e imágenes propias" }],
   [{ zh: "天打雷劈 字庫", es: "¡Cuidado con el rayo!: bancos de caracteres" }, { zh: "1 個，最多 70 字；練習連結、連線房間可用自訂字庫和 30 題", es: "1 banco de hasta 70 caracteres; enlace de práctica y salas en línea con banco propio y 30 preguntas" }, { zh: "5 個，每個 150 字；班級連結可鎖定難度、題數、鍵盤，有班級排行榜；班級連線房間最多 35 人（一般房間 15 人），成績自動進成績冊，可設固定房號", es: "5 bancos de 150 caracteres; el enlace de clase fija dificultad, preguntas y teclado, con ranking de la clase; sala en línea de la clase de hasta 35 personas (las normales, 15), notas automáticas y código fijo" }],
   [{ zh: "練習連結（不用班級，直接傳給學生玩）", es: "Enlaces de práctica (sin clase, se envían directo al alumno)" }, "✅", "✅"],
-  [{ zh: "建立班級、成績自動回傳、成績冊", es: "Clases, notas automáticas y libro de notas" }, "❌", { zh: "✅ 最多 3 班", es: "✅ hasta 3 clases" }],
+  [{ zh: "建立班級、成績自動回傳、成績冊", es: "Clases, notas automáticas y libro de notas" }, { zh: "✅ 1 班", es: "✅ 1 clase" }, { zh: "✅ 最多 5 班", es: "✅ hasta 5 clases" }],
   [{ zh: "比比看、把、被、天打雷劈 的常錯統計、匯出 CSV", es: "Errores frecuentes y exportar CSV en Compara y Adivina, 把, 被 y ¡Cuidado con el rayo!" }, "❌", "✅"],
-  [{ zh: "多款遊戲的學習單（列印／PDF；含天打雷劈：看字寫拼音／注音、補聲調、字表）", es: "Fichas de varios juegos (imprimir / PDF; en ¡Cuidado con el rayo!: escribir pinyin/zhuyin, poner el tono, lista de caracteres)" }, "❌", "✅"],
 ];
+const SHOW_COMPARE = false;   // 免費／訂閱比較表先隱藏（2026-12-22），要恢復改成 true
 function compareHtml(){
+  if (!SHOW_COMPARE) return "";
   return `<h3 class="sub-sec">${esc(t(UI.cmpTitle2))}</h3>
     <table class="cmp"><thead><tr><th>${esc(t(UI.cmpFeat))}</th><th>${esc(t(UI.cmpFree))}</th><th>${esc(t(UI.cmpPro))}</th></tr></thead>
     <tbody>${CMP_ROWS.map(r => `<tr><th scope="row">${esc(t(r[0]))}</th><td>${esc(t(r[1]))}</td><td>${esc(t(r[2]))}</td></tr>`).join("")}</tbody></table>
