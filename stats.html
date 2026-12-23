@@ -253,10 +253,6 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <p class="note">取消勾選＝該卡片在首頁顯示「🔧 維修中」並且無法使用；勾選＝正常使用（預設）。按下去馬上生效，訪客重新整理首頁就會看到。只擋首頁入口，直接知道遊戲網址的人還是能進去。要登入才能改。</p>
   <div class="box" id="swBox"><p class="msg">讀取中…</p></div>
 
-  <h2>哪些項目是「訂閱限定」</h2>
-  <p class="note">勾選＝首頁該卡片顯示「訂閱限定」，沒有有效訂閱的人會看到「訂閱後使用」。這只是擋掉入口，不是真正的鎖。訂閱申請、會員和價格請到 <a href="https://wangchiapin.github.io/profesor/" target="_blank" rel="noopener">老師管理中心</a> 的「管理後台」。</p>
-  <div class="box" id="catBox"><p class="msg">請先到「回饋專區」分頁用 Google 登入。</p></div>
-
   </section>
 
   <section class="tabpane" data-pane="boards">
@@ -664,36 +660,6 @@ try {
           drawSw();
         });
 
-        /* ---- 哪些項目是「訂閱限定」（中心專案的 site_catalog；項目代號和卡片開關相同） ---- */
-        const catBox = document.getElementById("catBox");
-        let CAT = null, catMsg = "";
-        const catHint = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`;
-        function drawCat(){
-          if (!CAT) return;
-          catBox.innerHTML = SW.filter(([g]) => !g.startsWith("入口區塊")).map(([g, items]) => `<div class="sw-group"><h3>${esc(g)}</h3>${items.map(([id, name]) =>
-            `<label class="sw-item"><input type="checkbox" data-cat="${id}" ${CAT[id] ? "checked" : ""}><span>${esc(name)}</span>${CAT[id] ? "<em style='color:var(--jade)'>★ 訂閱限定</em>" : ""}</label>`).join("")}</div>`).join("") + (catMsg ? `<p class="msg">${esc(catMsg)}</p>` : "");
-        }
-        async function loadCat(){
-          catBox.innerHTML = `<p class="msg">讀取中…</p>`;
-          try {
-            const snap = await getDocs(query(collection(db, "site_catalog")));
-            if (!me) return;
-            CAT = {}; snap.forEach(d => { CAT[d.id] = d.data().access === "sub"; }); catMsg = "";
-            drawCat();
-          } catch (err) {
-            catBox.innerHTML = `<p class="msg">${err.code === "timeout" ? esc(explain(err)) : `讀不到訂閱限定資料（${esc(err.code || err.message)}）。請確認登入的是你的帳號，且訂閱規則已發佈。`}</p>`;
-          }
-        }
-        catBox.addEventListener("change", async e => {
-          const cb = e.target.closest("[data-cat]"); if (!cb) return;
-          const id = cb.dataset.cat; cb.disabled = true;
-          try {
-            await setDocSw(doc(db, "site_catalog", id), { access: cb.checked ? "sub" : "free", lock: "soft", updatedAt: serverTimestamp() });
-            CAT[id] = cb.checked; catMsg = `已更新：${id}`;
-          } catch (err) { catMsg = `儲存失敗（${err.code || err.message}）`; }
-          drawCat();
-        });
-
         /* ---- 問題回報（學生在遊戲按「🚩 這題怪怪的」送出）：比比看存 bbk_reports，把／被／聲調偵探存 game_reports；只有你讀得到 ---- */
         const bbrBox = document.getElementById("bbrBox"), bbrCount = document.getElementById("bbrCount");
         const BBR_WHY = { wrong: "答案好像不對", image: "圖看不清楚", voice: "機器聲音怪怪的", text: "拼音或句子有錯", other: "其他" };
@@ -1012,9 +978,9 @@ try {
           SEEN = null; Object.values(FRESH).forEach(m => m.clear());
           if (user) {
             Promise.all([loadNotes(user), loadFeedback(), pullSeen()]).then(() => { if (me === user) { lastCheck = Date.now(); refreshDots(); showSeenErr(); } });
-            loadCat(); loadBbr();
+            loadBbr();
           }
-          else { NOTES = null; fbLoaded = false; FBALL = []; refreshDots(); showSeenErr(); loginUI(); fbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; CAT = null; catBox.innerHTML = catHint; BBR = []; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; }
+          else { NOTES = null; fbLoaded = false; FBALL = []; refreshDots(); showSeenErr(); loginUI(); fbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; BBR = []; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; }
           loadVotes();
           loadSw();
         });

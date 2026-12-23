@@ -1395,8 +1395,6 @@ const CONFIG = {
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-.sub-tag{background:var(--yellow) !important; border-color:var(--ink) !important; font-weight:900}
-.btn-sub{background:var(--yellow)}
 .subbox{display:flex; flex-direction:column; gap:14px}
 .subbox .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
 .subbox label{display:flex; flex-direction:column; gap:5px; font-size:.86rem; font-weight:900; min-width:0}
@@ -2017,7 +2015,7 @@ const UI = {
   waDesc:     { zh: "想加入付費的 WhatsApp 練習群組？選擇群組和方案，付款後送出申請，我確認收款後會把你加入群組。這和上面的網站訂閱是分開的。", es: "¿Quieres unirte a un grupo de práctica de WhatsApp de pago? Elige el grupo y el plan, paga y envía tu solicitud; al confirmar el pago te agrego al grupo. Es independiente de la suscripción al sitio." },
   waBtn:      { zh: "前往 WhatsApp 群組訂閱", es: "Ir a la suscripción de grupos" },
   subTitle:   { zh: "訂閱", es: "Suscripción" },
-  subIntro:   { zh: "一個訂閱，就能使用老師管理中心的訂閱功能，以及本站所有標示「訂閱限定」的遊戲、工具和字體更新。付款是手動確認的：付款後送出申請，我核對收款就會開通。", es: "Una suscripción te da acceso a las funciones de suscripción del Centro del profesor y a todos los juegos, herramientas y actualizaciones de fuentes marcados como «Solo suscripción». El pago se confirma manualmente: paga, envía tu solicitud y la activo al verificar el pago." },
+  subIntro:   { zh: "一個訂閱，就能使用老師管理中心的訂閱功能。付款是手動確認的：付款後送出申請，我核對收款就會開通。", es: "Una suscripción te da acceso a las funciones de suscripción del Centro del profesor. El pago se confirma manualmente: paga, envía tu solicitud y la activo al verificar el pago." },
   cmpTitle:   { zh: "老師管理中心：免費和訂閱的差別", es: "Centro del profesor: gratis y con suscripción" },
   cmpFeat:    { zh: "功能", es: "Función" },
   cmpFree:    { zh: "免費", es: "Gratis" },
@@ -2025,9 +2023,6 @@ const UI = {
   cmpSum:     { zh: "免費版可以建立自己的題目、用連結讓學生練習，還能開 1 個班級自動收成績；訂閱後有更多題庫和班級，還能看學生常錯的地方。",
                 es: "Gratis puedes crear tus propios ejercicios, compartirlos con un enlace y tener 1 clase con notas automáticas; con la suscripción tienes más bancos y clases y puedes ver los errores frecuentes de tus alumnos." },
   cmpGo:      { zh: "前往老師管理中心", es: "Ir al Centro del profesor" },
-  subOnly:    { zh: "訂閱後使用", es: "Con suscripción" },
-  subBadge:   { zh: "訂閱限定", es: "Solo suscripción" },
-  subLocked:  { zh: "訂閱限定", es: "Solo suscripción" },
   subLogin:   { zh: "用 Google 登入", es: "Entrar con Google" },
   subLogout:  { zh: "登出", es: "Salir" },
   subLoginHint:{ zh: "用 Google 登入，就能看到你的訂閱狀態、送出申請。登入後，老師管理中心也會自動登入。", es: "Entra con Google para ver tu estado y enviar una solicitud. Al entrar, también quedas conectado en el Centro del profesor." },
@@ -2329,10 +2324,7 @@ const t = v => (v == null ? "" : typeof v === "string" ? v : (v[lang] ?? v.zh ??
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
 /* ===== 訂閱（資料在中心專案 subscription-48d3c）=====
-   site_catalog：哪些項目是「訂閱限定」（id 與卡片開關相同：game-xxx / tool-xxx / dl-xxx）
-   site_plans/{uid}：會員的方案與到期日（只有管理員能寫）；site_requests：會員送出的申請
-   注意：這裡只負責「顯示入口」，不是真正的鎖。真正要鎖的內容要放在 site_content，由 Firestore 規則判斷。 */
-var SUBITEMS = {};
+   site_plans/{uid}：會員的方案與到期日（只有管理員能寫）；site_requests：會員送出的申請 */
 /* 收款通知信：部署 apps-script/site-notify.gs 之後，把網址貼在這裡（沒貼就不寄信、也不顯示截圖上傳）。步驟見該檔案開頭。 */
 const SITE_NOTIFY_URL = "https://script.google.com/macros/s/AKfycbzmIhHhapen8vK5DT8zXM_DQRLLoJ9geZmxbkhHHZ2Zgi6pNBzu7cfTufurYAUKP-dgvQ/exec";
 var SUBST = { ready: false, loading: false, user: null, plan: null, requests: [], pricing: null, msg: "", sending: false, form: { plan: "month", method: "paypal", note: "", ref: "", paidAt: "", ok: false, shot: null, shotName: "" } };
@@ -2343,9 +2335,6 @@ const SUB_METHODS = [
   { id: "mxn",     cur: "MXN", contact: true, label: { zh: "墨西哥披索（要先聯絡我）", es: "Pesos mexicanos (contáctame primero)" } }
 ];
 const subActive = () => { const p = SUBST.plan; return !!p && ["month", "year", "trial", "pro"].includes(p.plan) && !!p.expiresAt && p.expiresAt > Date.now(); };
-const isSubItem = id => !!SUBITEMS[id];
-const subLocked = id => isSubItem(id) && !subActive();
-const subTag = id => isSubItem(id) ? `<span class="sub-tag">★ ${esc(t(UI.subBadge))}</span>` : "";
 
 /* ===== 卡片開關：統計頁勾掉的項目會顯示「維修中」（資料在 Firestore 的 portalStatus；讀不到就當作全部開啟）=====
    DEFAULT_OFF＝剛放上來、預設先關閉的卡片（在統計頁打開之後就照開關資料走）。stats.html 也有同一份清單，兩邊要一起改 */
@@ -2414,8 +2403,6 @@ function render(){
     const off = isOff("game-" + g.id);
     const btn = off
       ? `<span class="btn btn-fix" aria-disabled="true">🔧 ${esc(t(UI.fixing))}</span>`
-      : (g.url && subLocked("game-" + g.id))
-      ? `<a class="btn btn-sub" href="#subscribe">🔒 ${esc(t(UI.subOnly))}</a>`
       : g.url
       ? `<a class="btn btn-brick" href="${esc(g.url)}" target="_blank" rel="noopener" data-track="game_${esc(g.id)}">${esc(t(UI.play))} ▸</a>`
       : `<span class="btn" aria-disabled="true">${esc(t(UI.soon))}</span>`;
@@ -2425,7 +2412,7 @@ function render(){
         <div><h3>${esc(t(g.title))}</h3><div class="alt">${esc(other)}</div></div>
       </div>
       <p>${esc(t(g.desc))}</p>
-      <div class="tags">${subTag("game-" + g.id)}${(g.tags||[]).map(x => `<span>${esc(t(x))}</span>`).join("")}</div>
+      <div class="tags">${(g.tags||[]).map(x => `<span>${esc(t(x))}</span>`).join("")}</div>
       <div class="card-actions">${btn}${g.guide && !off ? `<button type="button" class="btn btn-line" data-gguide="${esc(g.id)}">${esc(t(UI.gameGuide))}</button>` : ""}<a class="fb-link" href="#feedback" data-fb="game" data-fb-target="${esc(g.id)}">${esc(t(UI.fbCardLink))}</a></div>
     </article>`;
   };
@@ -2438,12 +2425,9 @@ function render(){
   document.getElementById("toolGrid").innerHTML = CONFIG.tools.map(g => {
     const other = lang === "zh" ? g.title.es : g.title.zh;
     const off = isOff("tool-" + g.id);
-    const gated = !!g.url && !off && subLocked("tool-" + g.id);
-    const ready = !!g.url && !off && !gated;
+    const ready = !!g.url && !off;
     const actions = off
       ? `<span class="btn btn-fix" aria-disabled="true">🔧 ${esc(t(UI.fixing))}</span>`
-      : gated
-      ? `<a class="btn btn-sub" href="#subscribe">🔒 ${esc(t(UI.subOnly))}</a>`
       : ready
       ? `<button type="button" class="btn btn-line" data-guide="${esc(g.id)}">${esc(t(UI.toolGuide))}</button>
          <a class="btn btn-brick" href="${esc(g.url)}" target="_blank" rel="noopener" data-track="tool_${esc(g.id)}">${esc(t(UI.toolOpen))} ▸</a>`
@@ -2454,7 +2438,7 @@ function render(){
         <div><h3>${esc(t(g.title))}</h3><div class="alt">${esc(other)}</div></div>
       </div>
       <p>${esc(t(g.desc))}</p>
-      <div class="tags">${subTag("tool-" + g.id)}${(g.tags||[]).map(x => `<span>${esc(t(x))}</span>`).join("")}</div>
+      <div class="tags">${(g.tags||[]).map(x => `<span>${esc(t(x))}</span>`).join("")}</div>
       <div class="card-actions">${actions}<a class="fb-link" href="#feedback" data-fb="tool" data-fb-target="tool-${esc(g.id)}">${esc(t(UI.fbToolCardLink))}</a></div>
     </article>`;
   }).join("");
@@ -2492,11 +2476,10 @@ function render(){
       <span class="ic">🛒</span>
       <span><b>${isSaleNow() ? "購買完整版小工具" : "完整版小工具（PowerPoint＋Word）"}${pop && pop.badge ? ` <em class="ver">${esc(pop.badge)}</em>` : ""}</b><small>${esc((pop && pop.card) || "私訊我了解與購買")}</small></span>
     </button>`;
-    const gated = !!d.url && !off && subLocked("dl-" + d.id);
-    const ok = !!d.url && !off && !gated;
-    return `<a class="dl" ${ok ? `href="${esc(d.url)}" data-track="download_${esc(d.id)}"` : gated ? 'href="#subscribe"' : 'aria-disabled="true"'}>
+    const ok = !!d.url && !off;
+    return `<a class="dl" ${ok ? `href="${esc(d.url)}" data-track="download_${esc(d.id)}"` : 'aria-disabled="true"'}>
       <span class="ic">${DL_ICON}</span>
-      <span><b>${esc(t(d.label))}${d.version ? ` <em class="ver">${esc(d.version)}</em>` : ""}${isSubItem("dl-" + d.id) ? ` <em class="ver">★ ${esc(t(UI.subBadge))}</em>` : ""}</b><small>${esc(ok ? t(d.note) : gated ? "🔒 " + t(UI.subOnly) : off ? "🔧 " + t(UI.fixing) : t(UI.soon))}</small></span>
+      <span><b>${esc(t(d.label))}${d.version ? ` <em class="ver">${esc(d.version)}</em>` : ""}</b><small>${esc(ok ? t(d.note) : off ? "🔧 " + t(UI.fixing) : t(UI.soon))}</small></span>
     </a>`;
   }).join("");
   document.getElementById("fontReq").textContent = t(f.requirements);
@@ -2760,11 +2743,8 @@ function renderGameGuide(){
      ${sec("gdFeat", list(gd.features))}
      ${sec("gdTeacher", list(gd.teacher))}
      ${gd.tip ? `<p class="guide-tip">${tx(gd.tip)}</p>` : ""}`;
-  const playable = g.url && !subLocked("game-" + g.id);
   document.getElementById("tgBtns").innerHTML = !g.url
     ? `<span class="btn" aria-disabled="true">${esc(t(UI.soon))}</span>`
-    : !playable
-    ? `<a class="btn btn-sub" href="#subscribe">🔒 ${esc(t(UI.subOnly))}</a>`
     : `<a class="btn btn-brick" href="${esc(g.url)}" target="_blank" rel="noopener" data-track="game_${esc(g.id)}">${esc(t(UI.play))} ▸</a>
        <button type="button" class="btn btn-line" id="tgCopy">${esc(t(UI.toolCopy))}</button>`;
 }
@@ -3133,7 +3113,6 @@ async function refreshSubMe(){
 }
 window.initSub = function(){
   SUBST.ready = true; renderSub();
-  window.__sub.getCatalog().then(c => { SUBITEMS = c; render(); }).catch(err => console.warn("catalog", err.code));
   window.__sub.getPricing().then(pr => { SUBST.pricing = pr; renderSub(); }).catch(err => console.warn("pricing", err.code));
   window.__sub.onChange(u => {
     SUBST.user = u ? { uid: u.uid, email: u.email || "" } : null; SUBST.plan = null; SUBST.requests = []; SUBST.msg = "";
@@ -3244,7 +3223,7 @@ try {
     window.__getStatus().then(ids => { OFF = new Set(ids); render(); }).catch(err => console.warn("status", err.code));
     window.__sendVote = (id, choice) =>
       setDoc(doc(db, "portalVoteCount", id + "__" + choice), { n: increment(1) }, { merge: true });
-    // 訂閱：會員資料 site_members、方案 site_plans（只有管理員能寫）、申請 site_requests、目錄 site_catalog、價格 site_config/pricing
+    // 訂閱：會員資料 site_members、方案 site_plans（只有管理員能寫）、申請 site_requests、價格 site_config/pricing
     const tms = t => t && t.toMillis ? t.toMillis() : null;
     window.__sub = {
       onChange: fn => onAuthStateChanged(auth, fn),
@@ -3258,10 +3237,6 @@ try {
         const s = await getDoc(doc(db, "site_plans", auth.currentUser.uid));
         if (!s.exists()) return { plan: "free", startAt: null, expiresAt: null };
         const x = s.data(); return { plan: x.plan || "free", startAt: tms(x.startAt), expiresAt: tms(x.expiresAt) };
-      },
-      async getCatalog(){
-        const snap = await getDocs(query(collection(db, "site_catalog")));
-        const o = {}; snap.forEach(d => { if (d.data().access === "sub") o[d.id] = true; }); return o;
       },
       async getPricing(){ const s = await getDoc(doc(db, "site_config", "pricing")); return s.exists() ? s.data() : null; },
       sendRequest: ({ plan, method, currency, note, ref, paidAt }) => addDoc(collection(db, "site_requests"),
