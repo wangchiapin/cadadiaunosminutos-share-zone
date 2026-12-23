@@ -1702,7 +1702,7 @@ async function load() {
       const { R, p, v } = await readTotal(n => { if (document.querySelector("#plDays").value === "all") box.innerHTML = `<div class="box"><p class="msg">讀取中…${n}</p></div>`; });
       if (no !== loadNo) return;
       const to = R.today(), inRange = x => x.day >= R.FIRST && x.day <= to;
-      plays = p.records.filter(inRange); visits = v.records.filter(inRange);
+      plays = p.records.filter(inRange).filter(notTool); visits = v.records.filter(inRange).filter(notTool);
       total = { label: R.rangeLabel("zh", "all", "", { from: R.FIRST, to }), read: p.read + v.read };
       capped = false; loaded = true; render(); return;
     }
@@ -1711,8 +1711,8 @@ async function load() {
     const [sp, sv] = await Promise.all([F.getDocs(q("plays")), F.getDocs(q("visits"))]);
     if (no !== loadNo) return;
     total = null;
-    plays = sp.docs.map(d => { const x = d.data(); return { id: d.id, game: x.game, level: x.level || "", uid: x.uid, name: x.name || "", day: x.day, done: !!x.done, score: x.score, secs: x.secs, t: toDate(x.startedAt), tz: x.tz || "", ref: x.ref || "" }; });
-    visits = sv.docs.map(d => { const x = d.data(); return { game: x.game, day: x.day, uid: x.uid, tz: x.tz || "", ref: x.ref || "" }; });
+    plays = sp.docs.map(d => { const x = d.data(); return { id: d.id, game: x.game, level: x.level || "", uid: x.uid, name: x.name || "", day: x.day, done: !!x.done, score: x.score, secs: x.secs, t: toDate(x.startedAt), tz: x.tz || "", ref: x.ref || "" }; }).filter(notTool);
+    visits = sv.docs.map(d => { const x = d.data(); return { game: x.game, day: x.day, uid: x.uid, tz: x.tz || "", ref: x.ref || "" }; }).filter(notTool);
     capped = sp.docs.length >= LIMIT || sv.docs.length >= LIMIT;
     loaded = true; render();
   } catch (e) {
@@ -1729,6 +1729,7 @@ function fitPl() {   // 寬螢幕（1600px 以上）：三欄高度剛好填滿�
   c.style.height = Math.max(460, window.innerHeight - top - 14) + "px";
 }
 window.__fitPl = fitPl; window.addEventListener("resize", fitPl);
+const notTool = x => !String(x.game).startsWith("tool_");   // 小工具的紀錄在老師管理中心的管理後台看
 const gameMatch = (id, f) => !f || (f === "tw_" ? String(id).startsWith("tw_") : id === f);
 function render() {
   const gf = $("plGame").value, sf = total ? "" : $("plStatus").value, who = total ? "" : $("plWho").value.trim().toLowerCase();
