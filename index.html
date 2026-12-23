@@ -1230,6 +1230,89 @@ const CONFIG = {
           es: "Consejo: la traducción usa un servicio gratuito, así que a veces puede fallar o no ser exacta. En el móvil u otros navegadores no hay ventana flotante, pero puedes usar el buscador de la propia página. La interfaz de la herramienta está en chino."
         }
       }
+    },
+    {
+      id: "gram",
+      glyph: "練", color: "brick",
+      title: { zh: "語法練習單", es: "Hojas de ejercicios de gramática" },
+      desc: {
+        zh: "選好語法點，請 AI 出題，檢查後輸出可列印的練習單（PDF 或 Word）。整個工具要訂閱才能使用。",
+        es: "Elige los puntos de gramática, pide las preguntas a una IA, revísalas y exporta una hoja imprimible (PDF o Word). Toda la herramienta requiere suscripción."
+      },
+      tags: [{ zh: "需訂閱", es: "Requiere suscripción" }, { zh: "PDF / Word", es: "PDF / Word" }],
+      url: "https://wangchiapin.github.io/Generador-de-ejercicios/",
+      guide: {
+        steps: [
+          { img: "img/tool-gram-1.jpg",
+            zh: "<b>登入並設定</b>：用訂閱的 Google 帳號登入。在「出題」填語法點（最多 3 個）、選程度、翻譯語言和主題。",
+            es: "<b>Entra y configura</b>: inicia sesión con la cuenta de Google suscrita. En «出題» escribe hasta 3 puntos de gramática y elige nivel, idioma de traducción y tema." },
+          { zh: "<b>請 AI 出題</b>：按「複製出題提示詞」，貼給任何一個 AI；再把 AI 給的代碼複製回來，按「讀入並檢查」。",
+            es: "<b>Pide las preguntas a una IA</b>: pulsa «複製出題提示詞» (copiar instrucciones), pégalas en cualquier IA, copia el código que te devuelva y pulsa «讀入並檢查» (cargar y revisar)." },
+          { zh: "<b>檢查</b>：看題目、拼音和翻譯，有錯直接改。",
+            es: "<b>Revisa</b>: comprueba preguntas, pinyin y traducción, y corrige lo que haga falta." },
+          { zh: "<b>輸出</b>：在「輸出」存成 PDF 或 Word，就能列印或傳給學生。",
+            es: "<b>Exporta</b>: en «輸出» guarda como PDF o Word para imprimir o enviar." }
+        ],
+        tip: {
+          zh: "小提醒：沒有訂閱的人打得開、看得到畫面，但不能操作。AI 出的題目請一定檢查過再給學生。",
+          es: "Consejo: sin suscripción se puede abrir y ver, pero no usar. Revisa siempre las preguntas de la IA antes de dárselas al estudiante."
+        }
+      }
+    },
+    {
+      id: "story",
+      glyph: "劇", color: "gold",
+      title: { zh: "造句小劇場", es: "Crea tu Historia" },
+      desc: {
+        zh: "隨機抽一張圖片卡和一個語法點，讓學生用它們造句。免費登入就能用；連線房間和上傳自己的圖片要訂閱。",
+        es: "Saca al azar una imagen y un punto de gramática para que tus estudiantes hagan una frase. Basta con iniciar sesión gratis; las salas en línea y subir tus imágenes requieren suscripción."
+      },
+      tags: [{ zh: "免費登入", es: "Acceso gratis" }, { zh: "上課抽題", es: "Para la clase" }],
+      url: "https://wangchiapin.github.io/crea-tu-historia/",
+      guide: {
+        steps: [
+          { img: "img/tool-story-1.jpg",
+            zh: "<b>登入後按「抽選」</b>：畫面出現一個語法點和一張圖片卡，請學生造句。不滿意可以按「更換語法點」或「更換圖片」。",
+            es: "<b>Inicia sesión y pulsa «抽選» (sortear)</b>: aparecen un punto de gramática y una imagen para que el estudiante haga una frase. Puedes cambiar cualquiera de los dos." },
+          { zh: "<b>挑範圍</b>：往下勾選要抽哪幾冊、哪些語法點，也可以自己輸入語法點。",
+            es: "<b>Elige el alcance</b>: marca más abajo qué niveles y puntos entran en el sorteo, o escribe los tuyos." },
+          { zh: "<b>記錄錯誤</b>：學生用錯時按「用錯了」，之後在「常錯語法」可以再抽一次。需要寫字時用「白板」。",
+            es: "<b>Anota errores</b>: pulsa «用錯了» cuando se equivoque y repásalo luego en «常錯語法». Usa «白板» (pizarra) para escribir." },
+          { zh: "<b>連線房間（訂閱）</b>：按「開啟連線」，學生用手機輸入房號就能看到同樣的畫面。",
+            es: "<b>Sala en línea (suscripción)</b>: pulsa «開啟連線»; los estudiantes entran con el número de sala y ven lo mismo en su móvil." }
+        ],
+        tip: {
+          zh: "小提醒：直接分享螢幕時，學生看得到「老師專用」區，可以按「隱藏」。",
+          es: "Consejo: si compartes pantalla, el estudiante ve la zona del profesor; puedes ocultarla con «隱藏»."
+        }
+      }
+    },
+    {
+      id: "bubble",
+      glyph: "泡", color: "jade",
+      title: { zh: "泡泡字詞", es: "Burbujas de palabras" },
+      desc: {
+        zh: "把字詞變成飄動的泡泡，邊唸邊戳破。用 Google 免費登入就能用；儲存字詞清單和分隊計分要訂閱。",
+        es: "Convierte palabras en burbujas flotantes para leerlas y reventarlas. Se usa con un acceso gratuito de Google; guardar listas y puntuar por equipos requiere suscripción."
+      },
+      tags: [{ zh: "免費登入", es: "Acceso gratis" }, { zh: "課堂遊戲", es: "Juego de clase" }],
+      url: "https://wangchiapin.github.io/bubble/",
+      guide: {
+        steps: [
+          { img: "img/tool-bubble-1.jpg",
+            zh: "<b>輸入字詞</b>：登入後按「設定」，把字詞貼進「字詞」框（中文用空白分開），按「套用字詞」。上課臨時想到的字，打在上面的欄位按 Enter。",
+            es: "<b>Escribe las palabras</b>: tras iniciar sesión pulsa «設定», pega las palabras (en chino, separadas por espacios) y pulsa «套用字詞». En clase puedes añadir más arriba y pulsar Enter." },
+          { img: "img/tool-bubble-2.jpg",
+            zh: "<b>開始本輪</b>：選「學生念・老師戳」、「老師念・學生戳」或「配對」，按「開始本輪」。戳破的字進正確清單，不會的進複習清單。",
+            es: "<b>Empieza la ronda</b>: elige el modo (lee el estudiante, lee el profesor o parejas) y pulsa «開始本輪». Las acertadas y las pendientes de repaso quedan en dos listas." },
+          { zh: "<b>讓學生一起玩</b>：按「開啟連線」，學生輸入房號加入。",
+            es: "<b>Juega en línea</b>: pulsa «開啟連線» y los estudiantes entran con el número de sala." }
+        ],
+        tip: {
+          zh: "小提醒：拼音可以在設定裡「拼音微調」修改。",
+          es: "Consejo: puedes corregir el pinyin en la configuración («拼音微調»)."
+        }
+      }
     }
   ],
 
