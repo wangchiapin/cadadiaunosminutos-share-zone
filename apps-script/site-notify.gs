@@ -71,7 +71,7 @@ function doPost(e) {
       "備註：" + (info.note || "（無）"),
       "截圖：" + (attachments.length ? "已附在這封信" + (driveLink ? "，也存到雲端：" + driveLink : "") : "（沒有附）"),
       "",
-      "→ 核對收款後，到統計頁 → 訂閱管理 → 「確認收款並開通」。"
+      "→ 核對收款後，到老師管理中心 → 管理後台 → 訂閱申請 → 「確認收款並開通」。\nhttps://wangchiapin.github.io/profesor/"
     ].join("\n");
 
     MailApp.sendEmail({

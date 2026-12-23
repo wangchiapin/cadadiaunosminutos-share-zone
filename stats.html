@@ -97,7 +97,6 @@ button.ghost{background:var(--paper);color:var(--ink);border:2px solid var(--lin
 .vt .ops button{font-size:.75rem;padding:2px 8px;background:var(--paper);color:var(--ink);border:2px solid var(--line);margin-left:4px}
 .tag.voted{background:#dfe8ff}
 .go-site{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--brick);color:#fff;font-weight:700;font-size:.95rem;text-decoration:none;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s}
-.go-site.two{bottom:70px;background:var(--jade)}
 .go-site:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.3)}
 .go-site small{font-weight:400;opacity:.85;font-size:.78rem}
 .sw-group{margin:8px 0 14px}
@@ -107,23 +106,10 @@ button.ghost{background:var(--paper);color:var(--ink);border:2px solid var(--lin
 .sw-item input{width:18px;height:18px;accent-color:var(--jade)}
 .sw-item.off span{color:var(--brick);font-weight:700}
 .sw-item em{font-style:normal;font-size:.78rem;color:var(--brick);margin-left:auto}
-.sub-h{font-size:.9rem;margin:16px 0 6px;color:var(--soft)}
-.sub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
-.sub-grid label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--soft);font-weight:700}
-.sub-grid input{font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:8px;min-width:0}
-@media(max-width:560px){.sub-grid{grid-template-columns:1fr 1fr}}
-.sub-card{padding:10px 0;border-top:1px dashed var(--line)}
-.sub-card:first-of-type{border-top:0}
-.sub-card .ops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
-.sub-card select{font:inherit;padding:4px 8px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
-.sub-card button,.sub-btn{font-size:.78rem;padding:3px 10px;background:var(--paper);color:var(--ink);border:2px solid var(--line)}
-.sub-card button.ok{background:var(--jade);color:#fff;border-color:var(--jade)}
 .lnk-btn{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--jade);color:#fff;font-weight:700;text-decoration:none;font-size:.92rem}
-.sub-badge{color:#24202e;display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;background:#eee;margin-left:4px}
-.sub-badge.on{background:#cfe9de;color:#1d5a44}.sub-badge.warn{background:#ffcc80;color:#6a3a00}.sub-badge.off{background:#ddd;color:#555}
 .tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;background:var(--cream);padding:8px 0;margin:10px 0 0;border-bottom:2px solid var(--line);-webkit-overflow-scrolling:touch}
-.tabs button,.subtabs button{flex:none;font:inherit;font-size:.9rem;font-weight:700;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
-.tabs button.on,.subtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.tabs button{flex:none;font:inherit;font-size:.9rem;font-weight:700;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--cream)}
 .tabs button .dot{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--brick);color:#fff;font-size:.72rem;line-height:18px;text-align:center}
 .tabs button .dot[hidden]{display:none}
 /* 手機：分頁縮小一點，前三個分頁的紅點不用左右滑就看得到 */
@@ -132,7 +118,6 @@ button.ghost{background:var(--paper);color:var(--ink);border:2px solid var(--lin
 select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--fill);max-width:100%}
 .tabpane{display:none}.tabpane.on{display:block}
 .tabpane>h2:first-child{margin-top:18px}
-.subtabs{display:flex;gap:6px;margin:16px 0 4px;flex-wrap:wrap}
 .wa-card{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:16px}
 .tabpane>.blk:first-child>h2{margin-top:18px}
 /* ---- 遊玩紀錄：頂部精簡、三欄、寬螢幕剛好一個螢幕高 ---- */
@@ -228,7 +213,6 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
     <button data-tab="boards">🏆 排行榜總覽</button>
     <button data-tab="plays">📈 遊玩紀錄</button>
     <button data-tab="reports">🚩 問題回報<span id="bbrCount"></span></button>
-    <button data-tab="sub">⭐ 訂閱管理<span class="dot" id="subDot" hidden></span></button>
     <button data-tab="dl">⬇ 字體下載</button>
     <button data-tab="popup">📢 彈跳公告</button>
   </nav>
@@ -268,6 +252,10 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <h2>卡片開關（維修中）</h2>
   <p class="note">取消勾選＝該卡片在首頁顯示「🔧 維修中」並且無法使用；勾選＝正常使用（預設）。按下去馬上生效，訪客重新整理首頁就會看到。只擋首頁入口，直接知道遊戲網址的人還是能進去。要登入才能改。</p>
   <div class="box" id="swBox"><p class="msg">讀取中…</p></div>
+
+  <h2>哪些項目是「訂閱限定」</h2>
+  <p class="note">勾選＝首頁該卡片顯示「訂閱限定」，沒有有效訂閱的人會看到「訂閱後使用」。這只是擋掉入口，不是真正的鎖。訂閱申請、會員和價格請到 <a href="https://wangchiapin.github.io/profesor/" target="_blank" rel="noopener">老師管理中心</a> 的「管理後台」。</p>
+  <div class="box" id="catBox"><p class="msg">請先到「回饋專區」分頁用 Google 登入。</p></div>
 
   </section>
 
@@ -309,37 +297,6 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <div class="box" id="bbrBox"><p class="msg">請先到「回饋專區」分頁用 Google 登入。</p></div>
   </section>
 
-  <section class="tabpane" data-pane="sub">
-  <div class="subtabs" id="subtabs">
-    <button data-subtab="site">🌐 入口網站訂閱</button>
-    <button data-subtab="wa">💬 WhatsApp 群組訂閱</button>
-    <button data-subtab="center">👩‍🏫 老師管理中心回饋<span id="cfbCount"></span></button>
-    <button data-subtab="cswitch">🔧 老師管理中心遊戲開關</button>
-  </div>
-  <div data-subpane="cswitch" hidden>
-    <h2>老師管理中心：遊戲開關</h2>
-    <p class="note">控制「老師管理中心」裡每款遊戲的所有卡片。關閉（維修中）的遊戲，一般老師會看到「🔧 維修中」，卡片都收起來；你用管理員帳號登入老師管理中心時，卡片照常可以用，上面會多一行「維修中，只有你看得到」，方便邊建邊測。新遊戲還沒做好前先關著，做好再打開。 <a class="lnk-btn" href="https://wangchiapin.github.io/profesor/" target="_blank" rel="noopener">開啟老師管理中心 ↗</a></p>
-    <div class="box" id="csBox"><p class="msg">請先到「回饋專區」分頁用 Google 登入。</p></div>
-  </div>
-  <div data-subpane="center" hidden>
-    <h2>老師管理中心回饋</h2>
-    <p class="note">老師在「老師管理中心」右上角按「💬 意見回饋」送出的內容。只有你登入後看得到；可以標記已處理、刪除、匯出。 <a class="lnk-btn" href="https://wangchiapin.github.io/profesor/" target="_blank" rel="noopener">開老師管理中心 ↗</a></p>
-    <div class="box" id="cfbBox"><p class="msg">請先到「回饋專區」分頁用 Google 登入。</p></div>
-  </div>
-  <div data-subpane="wa" hidden>
-    <h2>WhatsApp 群組訂閱</h2>
-    <p class="note">這是 WhatsApp 群組訂閱簿的管理頁（跟網站訂閱同一個 Firebase 專案，資料分開存放）。第一次進來要在下面用 Google 再登入一次。若下面空白或無法登入，請用右邊的按鈕在新分頁開啟。 <a class="lnk-btn" href="https://wangchiapin.github.io/subscription/form/" target="_blank" rel="noopener">開新分頁 ↗</a></p>
-    <iframe id="waFrame" title="WhatsApp 群組訂閱管理" data-src="https://wangchiapin.github.io/subscription/form/" style="width:100%;height:80vh;min-height:520px;border:1px solid var(--line);border-radius:12px;background:#fff" loading="lazy"></iframe>
-    <p class="note" style="margin:10px 0 0">要暫停首頁的群組報名入口，到「卡片開關」分頁關掉「WhatsApp 付費練習群組卡片」。</p>
-  </div>
-  <div data-subpane="site">
-  <h2>入口網站訂閱</h2>
-  <p class="note">管理訂閱價格、哪些項目是「訂閱限定」、待確認的訂閱申請，以及會員的方案。付款維持手動：會員送出申請並付款後，你核對收款，按「確認收款」才會開通。要登入你的帳號才看得到。</p>
-  <div class="box" id="subBox"><p class="msg">請先到「回饋專區」分頁用 Google 登入。</p></div>
-
-  </div>
-  </section>
-
   <section class="tabpane" data-pane="popup">
   <h2>彈跳公告</h2>
   <p class="note">首頁中文版的宣傳視窗。按「儲存」後馬上生效，不用推送。期間內有好幾則時，只顯示開始日期最新的一則；每台裝置一天最多跳一次（當天改內容不會再跳）。</p>
@@ -360,30 +317,20 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 <script>
 /* ---- 分頁（網址 #sub 之類可直接開到某一頁；記住上次的分頁）---- */
 (function(){
-  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "sub", "dl", "popup"];
+  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "dl", "popup"];
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   function showTab(t, push){
     if (!TABS.includes(t)) t = "stats";
     document.querySelectorAll("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
     document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("on", p.dataset.pane === t));
-    if (t === "sub" && get("statsSub") === "wa") { const f = document.getElementById("waFrame"); if (f && !f.src) f.src = f.dataset.src; }
     document.body.dataset.tab = t; if (window.__fitPl) setTimeout(window.__fitPl, 0);
     put("statsTab", t); if (push) history.replaceState(null, "", "#" + t);
     window.dispatchEvent(new Event("stats-tab"));
   }
-  function showSub(k){
-    if (!["site", "wa", "center", "cswitch"].includes(k)) k = "site";
-    document.querySelectorAll("#subtabs [data-subtab]").forEach(b => b.classList.toggle("on", b.dataset.subtab === k));
-    document.querySelectorAll("[data-subpane]").forEach(p => p.hidden = p.dataset.subpane !== k);
-    put("statsSub", k);
-    if (k === "wa") { const f = document.getElementById("waFrame"); if (f && !f.src) f.src = f.dataset.src; }
-  }
   document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { showTab(b.dataset.tab, true); window.scrollTo(0, 0); } });
-  document.getElementById("subtabs").addEventListener("click", e => { const b = e.target.closest("[data-subtab]"); if (b) showSub(b.dataset.subtab); });
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1), false));
   showTab(location.hash.slice(1) || get("statsTab") || "stats", false);
-  showSub(get("statsSub") || "site");
   window.__showTab = showTab;
 })();
 /* ---- 電腦版：把分頁內「標題＋內容」包成區塊，CSS 才能分左右欄 ---- */
@@ -717,277 +664,34 @@ try {
           drawSw();
         });
 
-        /* ---- 訂閱管理（資料在 subscription-48d3c：site_members / site_plans / site_requests / site_catalog / site_config / site_payments）---- */
-        const subBox = document.getElementById("subBox");
-        const { Timestamp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-        const TRIAL_DAYS = 7;   // 免費試用天數（管理員手動發放）
-        let SUB = null, subMsg = "";
-        const tms = t => t && t.toMillis ? t.toMillis() : null;
-        const fdate = x => x ? new Date(x).toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" }) : "—";
-        const PLAN_NAME = { free: "免費", trial: "試用", month: "月訂", year: "年訂", pro: "舊版 Pro" };
-        const METHOD_NAME = { paypal: "PayPal", twd: "台幣銀行轉帳", linepay: "LINE Pay", mxn: "墨西哥披索" };
-        const planOk = p => !!p && ["month", "year", "trial", "pro"].includes(p.plan) && !!p.expiresAt && p.expiresAt > Date.now();
-        function addMonthsEnd(str, months){
-          const [y, m, dd] = str.split("-").map(Number);
-          const tt = (m - 1) + months, yy = y + Math.floor(tt / 12), mm = ((tt % 12) + 12) % 12;
-          const last = new Date(yy, mm + 1, 0).getDate();
-          return new Date(yy, mm, Math.min(dd, last), 23, 59, 59).getTime();
+        /* ---- 哪些項目是「訂閱限定」（中心專案的 site_catalog；項目代號和卡片開關相同） ---- */
+        const catBox = document.getElementById("catBox");
+        let CAT = null, catMsg = "";
+        const catHint = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`;
+        function drawCat(){
+          if (!CAT) return;
+          catBox.innerHTML = SW.filter(([g]) => !g.startsWith("入口區塊")).map(([g, items]) => `<div class="sw-group"><h3>${esc(g)}</h3>${items.map(([id, name]) =>
+            `<label class="sw-item"><input type="checkbox" data-cat="${id}" ${CAT[id] ? "checked" : ""}><span>${esc(name)}</span>${CAT[id] ? "<em style='color:var(--jade)'>★ 訂閱限定</em>" : ""}</label>`).join("")}</div>`).join("") + (catMsg ? `<p class="msg">${esc(catMsg)}</p>` : "");
         }
-        const calcExpires = (plan, startStr, periods) => addMonthsEnd(startStr, (plan === "month" ? 1 : 12) * ((periods || 0) + 1));
-        async function savePlan(uid, f){
-          const o = {};
-          for (const k of ["plan", "periods", "trialUsed"]) if (k in f) o[k] = f[k];
-          for (const k of ["startAt", "expiresAt"]) if (k in f) o[k] = f[k] ? Timestamp.fromMillis(f[k]) : null;
-          await setDocSw(doc(db, "site_plans", uid), o, { merge: true });
-          SUB.plans[uid] = { plan: "free", startAt: null, expiresAt: null, periods: 0, trialUsed: false, ...(SUB.plans[uid] || {}), ...f };
-        }
-        async function grantPlan(uid, v){
-          const p = SUB.plans[uid] || {};
-          if (v === "free") return savePlan(uid, { plan: "free", startAt: null, periods: 0, expiresAt: null });
-          if (v === "trial") {
-            if (p.trialUsed && !confirm("這位會員已經試用過了，要再開一次嗎？")) return;
-            const now = Date.now();
-            return savePlan(uid, { plan: "trial", startAt: now, periods: 0, expiresAt: now + TRIAL_DAYS * 864e5, trialUsed: true });
-          }
-          const today = fdate(Date.now());
-          return savePlan(uid, { plan: v, startAt: new Date(today + "T00:00:00").getTime(), periods: 0, expiresAt: calcExpires(v, today, 0) });
-        }
-        async function renewPlan(uid, d){
-          const p = SUB.plans[uid];
-          if (!p || !p.startAt || !["month", "year"].includes(p.plan)) return;
-          const per = Math.max(0, (p.periods || 0) + d);
-          return savePlan(uid, { periods: per, expiresAt: calcExpires(p.plan, fdate(p.startAt), per) });
-        }
-        async function logAct(type, email, text){
+        async function loadCat(){
+          catBox.innerHTML = `<p class="msg">讀取中…</p>`;
           try {
-            await addDoc(collection(db, "site_activity"), { type, email: email || "", text: text || "", createdAt: serverTimestamp() });
-            if (SUB) SUB.act.unshift({ type, email: email || "", text: text || "", when: new Date().toLocaleString("zh-TW", { hour12: false }) });
-          } catch (e) { /* 紀錄失敗不影響主要操作 */ }
-        }
-        const ACT_NAME = { grant: "開通", renew: "續訂", change: "方案變更", reject: "退回", remind: "寄提醒" };
-        function remindMail(email, p){
-          const d = fdate(p.expiresAt), pn = PLAN_NAME[p.plan] || p.plan;
-          const subj = `Tu suscripción vence el ${d} / 你的訂閱將於 ${d} 到期`;
-          const body = `Hola,\n\nTu suscripción (${pn}) vence el ${d}. Si quieres renovarla, entra al sitio, ve a la sección de suscripción y envía una nueva solicitud de pago.\nhttps://wangchiapin.github.io/cadadiaunosminutos-share-zone/\n\n¡Gracias!\nBen\n\n------\n你好，\n\n你的訂閱（${pn}）將於 ${d} 到期。如要續訂，請到網站的訂閱區送出新的付款申請。\n\n謝謝！\nBen`;
-          return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
-        }
-        async function approveReq(id){
-          const r = SUB.reqs.find(x => x.id === id); if (!r) return;
-          const amt = prompt(`確認已收到款項？\n會員：${r.email || r.uid}\n方案：${PLAN_NAME[r.plan]}・${METHOD_NAME[r.method] || r.method}・${r.currency}\n\n請輸入實收金額（數字）：`);
-          if (amt === null) return;
-          const amount = Number(amt);
-          if (!amt.trim() || !isFinite(amount) || amount < 0) { subMsg = "金額不正確，沒有開通。"; return drawSub(); }
-          const p = SUB.plans[r.uid] || {};
-          const wasActiveSame = planOk(p) && p.plan === r.plan && !!p.startAt;
-          if (wasActiveSame) await renewPlan(r.uid, 1);   // 同方案還沒到期 → 續訂一期
-          else await grantPlan(r.uid, r.plan);
-          await addDoc(collection(db, "site_payments"), { uid: r.uid, email: r.email || "", plan: r.plan, method: r.method, currency: r.currency, amount, requestId: id, createdAt: serverTimestamp() });
-          await updateDoc(doc(db, "site_requests", id), { status: "approved", approvedAt: serverTimestamp() });
-          r.status = "approved";
-          await logAct(wasActiveSame ? "renew" : "grant", r.email, `${PLAN_NAME[r.plan]}・收款 ${amount} ${r.currency}・${METHOD_NAME[r.method] || r.method}`);
-          subMsg = `已開通：${r.email || r.uid}（${PLAN_NAME[r.plan]}），並記錄收款 ${amount} ${r.currency}。`;
-        }
-        async function loadSub(){
-          subBox.innerHTML = `<p class="msg">讀取中…</p>`;
-          try {
-            const [mem, pl, rq, cat, cfgs, pay, act] = await Promise.all([
-              getDocs(query(collection(db, "site_members"))),
-              getDocs(query(collection(db, "site_plans"))),
-              getDocs(query(collection(db, "site_requests"), orderBy("createdAt", "desc"), limit(100))),
-              getDocs(query(collection(db, "site_catalog"))),
-              getDocs(query(collection(db, "site_config"))),
-              getDocs(query(collection(db, "site_payments"), limit(2000))),
-              getDocs(query(collection(db, "site_activity"), orderBy("createdAt", "desc"), limit(30)))
-            ]);
-            SUB = { members: mem.docs.map(d => ({ uid: d.id, ...d.data() })), plans: {}, reqs: [], catalog: {}, pricing: {}, revenue: {}, act: [], filter: (SUB && SUB.filter) || "all", q: (SUB && SUB.q) || "" };
-            pay.forEach(d => { const x = d.data(); if (isFinite(x.amount)) SUB.revenue[x.currency] = (SUB.revenue[x.currency] || 0) + x.amount; });
-            SUB.act = act.docs.map(d => { const x = d.data(); return { type: x.type, email: x.email || "", text: x.text || "", when: x.createdAt ? x.createdAt.toDate().toLocaleString("zh-TW", { hour12: false }) : "" }; });
-            pl.forEach(d => { const x = d.data(); SUB.plans[d.id] = { plan: x.plan || "free", startAt: tms(x.startAt), expiresAt: tms(x.expiresAt), periods: x.periods || 0, trialUsed: !!x.trialUsed }; });
-            const emailOf = Object.fromEntries(SUB.members.map(m => [m.uid, m.email]));
-            SUB.reqs = rq.docs.map(d => { const x = d.data(); return { id: d.id, ...x, email: emailOf[x.uid] || "", when: x.createdAt ? x.createdAt.toDate().toLocaleString("zh-TW", { hour12: false }) : "" }; });
-            cat.forEach(d => { SUB.catalog[d.id] = d.data().access === "sub"; });
-            cfgs.forEach(d => { if (d.id === "pricing") SUB.pricing = d.data(); });
-            drawSub();
+            const snap = await getDocs(query(collection(db, "site_catalog")));
+            if (!me) return;
+            CAT = {}; snap.forEach(d => { CAT[d.id] = d.data().access === "sub"; }); catMsg = "";
+            drawCat();
           } catch (err) {
-            subBox.innerHTML = `<p class="msg">${err.code === "timeout" ? esc(explain(err)) : `讀不到訂閱資料（${esc(err.code || err.message)}）。請確認登入的是你的帳號，且訂閱規則已發佈。`}</p>`;
+            catBox.innerHTML = `<p class="msg">${err.code === "timeout" ? esc(explain(err)) : `讀不到訂閱限定資料（${esc(err.code || err.message)}）。請確認登入的是你的帳號，且訂閱規則已發佈。`}</p>`;
           }
         }
-        function subStatus(p){
-          if (!p || p.plan === "free" || !p.expiresAt) return "";
-          const left = p.expiresAt - Date.now();
-          if (left <= 0) return `<span class="sub-badge off">已到期</span>`;
-          if (left <= 7 * 864e5) return `<span class="sub-badge warn">7 天內到期</span>`;
-          return `<span class="sub-badge on">使用中</span>`;
-        }
-        function drawSub(){
-          if (!SUB) return;
-          const pr = SUB.pricing || {}, pv = (a, b) => (pr[a] && pr[a][b] != null) ? pr[a][b] : "";
-          const pending = SUB.reqs.filter(r => r.status === "pending"), handled = SUB.reqs.length - pending.length;
-          const soonT = Date.now() + 7 * 864e5, FL = SUB.filter || "all", q = (SUB.q || "").trim().toLowerCase();
-          const cls = m => { const p = SUB.plans[m.uid] || { plan: "free" }; if (p.plan === "free" || !p.expiresAt) return "free"; if (p.expiresAt <= Date.now()) return "expired"; return p.expiresAt <= soonT ? "soon" : "ok"; };
-          const exp = m => { const p = SUB.plans[m.uid]; return p && p.expiresAt ? p.expiresAt : Infinity; };
-          const allMembers = SUB.members;
-          // 目前有效的方案；沒有有效訂閱（免費或已到期）都算「免費」
-          const effPlan = m => { const p = SUB.plans[m.uid]; return planOk(p) ? p.plan : "free"; };
-          const matchF = (m, f) => f === "all" ? true : f === "attn" ? ["soon", "expired"].includes(cls(m)) : f.startsWith("plan:") ? effPlan(m) === f.slice(5) : cls(m) === f;
-          const members = allMembers.filter(m => matchF(m, FL) && (!q || (m.email || "").toLowerCase().includes(q) || (m.name || "").toLowerCase().includes(q)))
-            .sort((a, b) => FL === "all" ? (a.email || "").localeCompare(b.email || "") : exp(a) - exp(b));
-          const cnt = f => allMembers.filter(m => matchF(m, f)).length;
-          const cardsHtml = `<div class="tiles" style="margin-bottom:6px">
-            <div class="tile j"><small>待確認的訂閱申請</small><b>${pending.length}</b><span>${pending.length ? "↓ 在下方處理" : "目前沒有"}</span></div>
-            ${[["plan:free", "免費"], ["plan:trial", "試用"], ["plan:month", "月訂"], ["plan:year", "年訂"]].map(([k, n]) => `<div class="tile" data-goflt="${k}" style="cursor:pointer"><small>${n}</small><b>${cnt(k)}</b><span>點一下看名單</span></div>`).join("")}</div>`;
-          const fltHtml = [["all", "全部"], ["attn", "需處理"], ["soon", "7 天內到期"], ["ok", "使用中"], ["expired", "已到期"], ["plan:free", "免費"], ["plan:trial", "試用"], ["plan:month", "月訂"], ["plan:year", "年訂"]].map(([k, n]) => `<button data-flt="${k}" style="${FL === k ? "background:var(--jade);color:#fff;border-color:var(--jade)" : ""}">${n} ${cnt(k)}</button>`).join("");
-          const revHtml = Object.keys(SUB.revenue).length ? Object.entries(SUB.revenue).map(([c, v]) => `<b>${v.toLocaleString()} ${esc(c)}</b>`).join("　") : "尚無收款紀錄";
-          const actHtml = SUB.act.length ? SUB.act.map(a => `<div class="sub-card" style="padding:6px 0"><small style="color:var(--soft)">${esc(a.when)}</small> <span class="sub-badge">${esc(ACT_NAME[a.type] || a.type)}</span> ${esc(a.email)} <small>${esc(a.text)}</small></div>`).join("") : `<p class="msg">還沒有紀錄。</p>`;
-          const reqHtml = pending.length ? pending.map(r => `<div class="sub-card">
-              <b style="word-break:break-all">${esc(r.email || r.uid)}</b> <span class="sub-badge">${esc(PLAN_NAME[r.plan] || r.plan)}</span>
-              <span class="sub-badge">${esc(METHOD_NAME[r.method] || r.method)}・${esc(r.currency)}</span>
-              <br><small style="color:var(--soft)">${esc(r.when)}</small>
-              ${r.ref ? `<br><small>${r.method === "twd" ? "帳號後 5 碼" : "交易編號"}：<b style="word-break:break-all">${esc(r.ref)}</b>${r.paidAt ? `・付款時間：${esc(r.paidAt)}` : ""}</small>` : ""}
-              <br><small style="color:var(--soft)">申請編號 ${esc(r.id.slice(0, 8).toUpperCase())}（截圖在你的信箱裡，用這個編號對照）</small>${r.note ? `<p style="margin:4px 0 0;white-space:pre-wrap;word-break:break-word">${esc(r.note)}</p>` : ""}
-              <div class="ops"><button class="ok" data-approve="${esc(r.id)}">✓ 確認收款並開通</button><button data-reject="${esc(r.id)}">退回</button></div></div>`).join("")
-            : `<p class="msg">沒有待確認的申請。${handled ? `（已處理 ${handled} 筆）` : ""}</p>`;
-          const catHtml = SW.filter(([g]) => !g.startsWith("入口區塊")).map(([g, items]) => `<div class="sw-group"><h3>${esc(g)}</h3>${items.map(([id, name]) =>
-            `<label class="sw-item"><input type="checkbox" data-cat="${id}" ${SUB.catalog[id] ? "checked" : ""}><span>${esc(name)}</span>${SUB.catalog[id] ? "<em style='color:var(--jade)'>★ 訂閱限定</em>" : ""}</label>`).join("")}</div>`).join("");
-          const memHtml = members.length ? members.map(m => { const p = SUB.plans[m.uid] || { plan: "free" }; const paid = p.plan !== "free";
-            return `<div class="sub-card"><b style="word-break:break-all">${esc(m.email || "")}</b> <small style="color:var(--soft)">${esc(m.name || "")}</small> ${subStatus(p)}
-              <div class="ops"><select data-plan="${esc(m.uid)}">
-                ${p.plan === "pro" ? `<option value="pro" selected>舊版 Pro</option>` : ""}
-                <option value="free" ${p.plan === "free" ? "selected" : ""}>免費</option>
-                <option value="trial" ${p.plan === "trial" ? "selected" : ""}>試用（${TRIAL_DAYS} 天）${p.trialUsed && p.plan !== "trial" ? "・已試用過" : ""}</option>
-                <option value="month" ${p.plan === "month" ? "selected" : ""}>月訂</option>
-                <option value="year" ${p.plan === "year" ? "selected" : ""}>年訂</option></select>
-                ${paid ? `<span class="msg">到期 <b>${fdate(p.expiresAt)}</b></span>` : ""}
-                ${paid && m.email && ["soon", "expired"].includes(cls(m)) ? `<a class="sub-btn" style="text-decoration:none;border-radius:999px" data-remind="${esc(m.email)}" href="${remindMail(m.email, p)}">✉ 寄提醒信</a>` : ""}
-                ${["month", "year"].includes(p.plan) ? `<span class="msg">續訂 ×${p.periods || 0}</span><button data-renew="${esc(m.uid)}" data-d="1">＋ 續訂</button><button data-renew="${esc(m.uid)}" data-d="-1" ${(p.periods || 0) <= 0 ? "disabled" : ""}>－ 撤銷</button>` : ""}
-              </div></div>`; }).join("")
-            : `<p class="msg">還沒有會員登入過。</p>`;
-          { const dot = document.getElementById("subDot"); if (dot) { dot.hidden = !pending.length; dot.textContent = pending.length; } }
-          subBox.innerHTML = (subMsg ? `<p class="msg" style="color:var(--jade);font-weight:700">${esc(subMsg)}</p>` : "") +
-            cardsHtml + `<h3 class="sub-h">待確認的訂閱申請（${pending.length}）</h3>${reqHtml}
-             <h3 class="sub-h">價格（空白＝尚未公布，首頁會顯示「價格即將公布」）</h3>
-             <div class="sub-grid">
-               <label>月訂 台幣<input type="number" min="0" data-pr="month.twd" value="${esc(pv("month", "twd"))}"></label>
-               <label>月訂 美金<input type="number" min="0" data-pr="month.usd" value="${esc(pv("month", "usd"))}"></label>
-               <label>年訂 台幣<input type="number" min="0" data-pr="year.twd" value="${esc(pv("year", "twd"))}"></label>
-               <label>年訂 美金<input type="number" min="0" data-pr="year.usd" value="${esc(pv("year", "usd"))}"></label>
-             </div><button id="prSave">儲存價格</button>
-             <h3 class="sub-h">哪些項目是「訂閱限定」</h3>
-             <p class="msg" style="margin:0 0 6px">勾選＝首頁該卡片顯示「訂閱限定」，沒有有效訂閱的人會看到「訂閱後使用」。這只是擋掉入口，不是真正的鎖；真正的鎖要把內容放在中心專案的 site_content，由規則判斷。</p>
-             ${catHtml}
-             <h3 class="sub-h" id="memHead">會員資訊（顯示 ${members.length} / 共 ${allMembers.length} 位）</h3>
-             <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${fltHtml}</div>
-             <input id="subQ" type="search" placeholder="用 email 或名稱搜尋" value="${esc(SUB.q || "")}" style="width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-bottom:6px">
-             ${memHtml}
-             <h3 class="sub-h">累計收款（已確認的）</h3><p class="msg">${revHtml}</p>
-             <h3 class="sub-h">最近動態（最新 30 筆）</h3>${actHtml}
-             <div class="row" style="margin-top:10px"><button class="ghost" id="subReload">重新整理</button></div>`;
-        }
-        subBox.addEventListener("click", async e => {
-          const ap = e.target.closest("[data-approve]"), rj = e.target.closest("[data-reject]"), rn = e.target.closest("[data-renew]");
+        catBox.addEventListener("change", async e => {
+          const cb = e.target.closest("[data-cat]"); if (!cb) return;
+          const id = cb.dataset.cat; cb.disabled = true;
           try {
-            if (ap) { ap.disabled = true; subMsg = ""; await approveReq(ap.dataset.approve); drawSub(); }
-            else if (rj) {
-              if (!confirm("確定要退回這筆申請？（不會開通）")) return;
-              await updateDoc(doc(db, "site_requests", rj.dataset.reject), { status: "rejected" });
-              const r = SUB.reqs.find(x => x.id === rj.dataset.reject); if (r) r.status = "rejected";
-              await logAct("reject", r && r.email, r ? `${PLAN_NAME[r.plan]}・${METHOD_NAME[r.method] || r.method}` : "");
-              subMsg = "已退回。"; drawSub();
-            }
-            else if (rn) {
-              subMsg = ""; await renewPlan(rn.dataset.renew, Number(rn.dataset.d));
-              const m = SUB.members.find(x => x.uid === rn.dataset.renew);
-              await logAct("renew", m && m.email, Number(rn.dataset.d) > 0 ? "手動＋續訂一期" : "撤銷一期");
-              drawSub();
-            }
-            else if (e.target.closest("[data-remind]")) {
-              const a = e.target.closest("[data-remind]"); await logAct("remind", a.dataset.remind, "開啟提醒信"); drawSub();
-            }
-            else if (e.target.closest("[data-flt]")) { SUB.filter = e.target.closest("[data-flt]").dataset.flt; drawSub(); }
-            else if (e.target.closest("[data-goflt]")) { SUB.filter = e.target.closest("[data-goflt]").dataset.goflt; drawSub(); const h = subBox.querySelector("#memHead"); if (h) h.scrollIntoView({ behavior: "smooth" }); }
-            else if (e.target.id === "prSave") {
-              const num = k => { const v = subBox.querySelector(`[data-pr="${k}"]`).value.trim(); return v === "" ? null : Number(v); };
-              const o = { month: { twd: num("month.twd"), usd: num("month.usd") }, year: { twd: num("year.twd"), usd: num("year.usd") } };
-              if ([o.month.twd, o.month.usd, o.year.twd, o.year.usd].some(v => v !== null && (!isFinite(v) || v < 0))) { subMsg = "價格要是 0 以上的數字。"; return drawSub(); }
-              await setDocSw(doc(db, "site_config", "pricing"), o); SUB.pricing = o; subMsg = "價格已儲存。"; drawSub();
-            }
-            else if (e.target.id === "subReload") { subMsg = ""; loadSub(); }
-          } catch (err) { subMsg = `失敗（${err.code || err.message}）`; drawSub(); }
-        });
-        subBox.addEventListener("input", e => {
-          if (e.target.id !== "subQ") return;
-          SUB.q = e.target.value; const pos = e.target.selectionStart; drawSub();
-          const el = subBox.querySelector("#subQ"); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
-        });
-        subBox.addEventListener("change", async e => {
-          const sel = e.target.closest("[data-plan]"), cb = e.target.closest("[data-cat]");
-          try {
-            if (sel) {
-              subMsg = ""; const before = (SUB.plans[sel.dataset.plan] || {}).plan;
-              await grantPlan(sel.dataset.plan, sel.value);
-              const m = SUB.members.find(x => x.uid === sel.dataset.plan);
-              if ((SUB.plans[sel.dataset.plan] || {}).plan !== before) await logAct("change", m && m.email, `${PLAN_NAME[before] || before} → ${PLAN_NAME[sel.value]}`);
-              drawSub();
-            }
-            else if (cb) {
-              await setDocSw(doc(db, "site_catalog", cb.dataset.cat), { access: cb.checked ? "sub" : "free", lock: "soft", updatedAt: serverTimestamp() });
-              SUB.catalog[cb.dataset.cat] = cb.checked; subMsg = `已更新：${cb.dataset.cat}`; drawSub();
-            }
-          } catch (err) { subMsg = `失敗（${err.code || err.message}）`; drawSub(); }
-        });
-
-        /* ---- 老師管理中心回饋（center_feedback；中心 profesor 寫入，只有你讀得到）---- */
-        const cfbBox = document.getElementById("cfbBox"), cfbCount = document.getElementById("cfbCount");
-        const CFB_TYPE = { idea: "建議", bug: "問題", other: "其他" };
-        const CFB_LANG = { tc: "繁中", sc: "簡中", es: "西文", en: "英文" };
-        const cfbPage = h => { const m = String(h || "").replace(/^#\/?/, "").split("/"); return ({ home: "首頁", classes: "班級", class: "班級頁", settings: "遊戲設定", bank: "句庫編輯", print: "學習單" })[m[0]] || h; };
-        let CFB = [], cfbFilter = "open";
-        function drawCfb(){
-          const open = CFB.filter(x => !x.done).length;
-          cfbCount.textContent = open ? `（${open}）` : "";
-          const list = CFB.filter(x => cfbFilter === "all" || (cfbFilter === "open" ? !x.done : x.type === cfbFilter));
-          cfbBox.innerHTML = `<div class="fb-bar">${[["open","未處理"],["all","全部"],["idea","建議"],["bug","問題"],["other","其他"]].map(([k,l]) => `<button data-cf="${k}" class="${k===cfbFilter?"on":""}">${l}</button>`).join("")}
-              <span class="sp"></span><button id="cfbReload">重新整理</button><button id="cfbCsv">匯出 CSV</button></div>` +
-            (list.length ? list.map(x => `<div class="fbi ${x.done ? "done" : ""}">
-              <span class="acts"><button data-cdone="${esc(x.id)}">${x.done ? "改回未處理" : "✓ 已處理"}</button><button data-cdel="${esc(x.id)}">刪除</button></span>
-              <span class="tag ${x.type === "bug" ? "pinyin" : x.type === "idea" ? "game" : ""}">${esc(CFB_TYPE[x.type] || x.type)}</span>
-              <b>${esc(x.email || "（沒有 email）")}</b>
-              <br><small>${esc(x.when)} · ${esc(CFB_LANG[x.lang] || x.lang || "")}${x.page ? " · 在「" + esc(cfbPage(x.page)) + "」頁" : ""}</small>
-              <p>${esc(x.message)}</p></div>`).join("") : `<p class="msg">沒有符合的回饋。</p>`);
-        }
-        async function loadCfb(){
-          cfbBox.innerHTML = `<p class="msg">讀取中…</p>`;
-          try {
-            const snap = await getDocs(query(collection(db, "center_feedback"), orderBy("createdAt", "desc"), limit(500)));
-            CFB = snap.docs.map(d => { const x = d.data(); return { id: d.id, ...x,
-              when: x.createdAt ? x.createdAt.toDate().toLocaleString("zh-TW", { hour12: false }) : "" }; });
-            drawCfb();
-          } catch (err) {
-            cfbCount.textContent = "";
-            cfbBox.innerHTML = `<p class="msg">${err.code === "timeout" ? esc(explain(err)) : `讀不到老師回饋（${esc(err.code || err.message)}）。請確認登入的是你的帳號，且已貼上步驟 5-1 的規則（center_feedback）。`}</p>`;
-          }
-        }
-        cfbBox.addEventListener("click", async e => {
-          const f = e.target.closest("[data-cf]");
-          if (f) { cfbFilter = f.dataset.cf; drawCfb(); return; }
-          if (e.target.id === "cfbReload") { loadCfb(); return; }
-          if (e.target.id === "cfbCsv") {
-            const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-            const rows = [["時間","類型","email","語言","頁面","內容","已處理"]]
-              .concat(CFB.map(x => [x.when, CFB_TYPE[x.type] || x.type, x.email, CFB_LANG[x.lang] || x.lang, cfbPage(x.page), x.message, x.done ? "是" : ""]));
-            const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
-            const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-            a.download = `老師中心回饋-${new Date().toISOString().slice(0,10)}.csv`; a.click();
-            return;
-          }
-          try {
-            const d = e.target.closest("[data-cdone]"), del = e.target.closest("[data-cdel]");
-            if (d) { const x = CFB.find(y => y.id === d.dataset.cdone); await updateDoc(doc(db, "center_feedback", x.id), { done: !x.done }); x.done = !x.done; drawCfb(); }
-            else if (del) {
-              if (!confirm("確定要刪除這則回饋？")) return;
-              await deleteDoc(doc(db, "center_feedback", del.dataset.cdel)); CFB = CFB.filter(y => y.id !== del.dataset.cdel); drawCfb();
-            }
-          } catch (err) { alert("失敗：" + (err.code || err.message)); }
+            await setDocSw(doc(db, "site_catalog", id), { access: cb.checked ? "sub" : "free", lock: "soft", updatedAt: serverTimestamp() });
+            CAT[id] = cb.checked; catMsg = `已更新：${id}`;
+          } catch (err) { catMsg = `儲存失敗（${err.code || err.message}）`; }
+          drawCat();
         });
 
         /* ---- 問題回報（學生在遊戲按「🚩 這題怪怪的」送出）：比比看存 bbk_reports，把／被／聲調偵探存 game_reports；只有你讀得到 ---- */
@@ -1093,39 +797,6 @@ try {
               await deleteDoc(doc(db, REP_COLL(x.game), x._id)); BBR = BBR.filter(y => y._id !== x._id); drawBbr();
             }
           } catch (err) { alert("失敗：" + (err.code || err.message)); }
-        });
-
-        /* ---- 老師管理中心的遊戲開關（也存在 portalStatus：文件 center-遊戲代號，off:true＝維修中、off:false＝開放；
-                 沒有文件時＝開放。任何人可讀，只有你能寫；老師管理中心開啟時讀這幾筆） ---- */
-        const csBox = document.getElementById("csBox");
-        const CS = [["corre", "📚 跑吧！漢字", false], ["colores", "🎨 色數消消樂", false], ["bbk", "📐 比比看", false], ["dragon", "🐉 墨龍飛天", false], ["ba", "🤲 把（oración con 把）", true], ["bei", "🧲 被（oración con 被）", true], ["rayo", "⚡ 天打雷劈（¡Cuidado con el rayo!）", true],
-          ["tool-gram", "📝 語法練習單", false], ["tool-pinyin", "🔤 漢字加拼音", false], ["tool-lookup", "🔍 課堂速查", false], ["tool-story", "🎭 造句小劇場", false], ["tool-bubble", "🫧 泡泡字詞", true]];   // 第三個值＝沒有開關資料時的預設：true＝維修中／未開放；tool- 開頭的是小工具（寫入 center-tool-<代號>）
-        let CSV = {}, csLoaded = false, csMsg = "";
-        const csOff = ([g, , def]) => ("center-" + g) in CSV ? CSV["center-" + g] : def;
-        function drawCs(){
-          csBox.innerHTML = (me ? "" : `<p class="msg">請先到「回饋專區」分頁用 Google 登入才能修改開關。</p>`) +
-            [["遊戲", it => !it[0].startsWith("tool-")], ["小工具", it => it[0].startsWith("tool-")]].map(([title, pick]) => `<div class="sw-group"><h3>${title}</h3>${CS.filter(pick).map(it => {
-              const off = csOff(it), tool = it[0].startsWith("tool-");
-              return `<label class="sw-item${off ? " off" : ""}"><input type="checkbox" data-cs="${it[0]}" ${off ? "" : "checked"} ${me && csLoaded ? "" : "disabled"}><span>${esc(it[1])}</span>${off ? `<em>${tool ? "🔒 未開放（只有你看得到）" : "🔧 維修中"}</em>` : ""}</label>`;
-            }).join("")}</div>`).join("") + (csMsg ? `<p class="msg">${esc(csMsg)}</p>` : "");
-        }
-        async function loadCs(){
-          try {
-            const snap = await getDocs(query(collection(db, "portalStatus")));
-            CSV = {}; snap.docs.filter(d => d.id.startsWith("center-")).forEach(d => { CSV[d.id] = d.data().off === true; });
-            csLoaded = true; csMsg = "";
-          } catch (err) { csMsg = err.code === "timeout" ? explain(err) : `讀不到開關資料（${err.code || err.message}）。`; }
-          drawCs();
-        }
-        csBox.addEventListener("change", async e => {
-          const cb = e.target.closest("input[data-cs]"); if (!cb) return;
-          const g = cb.dataset.cs, off = !cb.checked; cb.disabled = true;
-          try {
-            await setDocSw(doc(db, "portalStatus", "center-" + g), { off });
-            CSV["center-" + g] = off;
-            csMsg = `已${off ? (g.startsWith("tool-") ? "關閉（其他老師看到即將開放，只有你能開）" : "關閉（老師管理中心顯示維修中）") : "開啟"}：${g}`;
-          } catch (err) { csMsg = `儲存失敗（${err.code || err.message}）：請確認登入的是你的管理員帳號。`; }
-          drawCs();
         });
 
         /* ---- 分頁紅點：上次點開分頁之後才進來的留言、回饋、票數
@@ -1336,16 +1007,16 @@ try {
 
         onAuthStateChanged(auth, user => {
           me = user || null;
-          drawSw(); drawCs();
+          drawSw();
           if (user) loadPop(); else { POPS = null; popMsg = ""; drawPop(); }
           SEEN = null; Object.values(FRESH).forEach(m => m.clear());
           if (user) {
             Promise.all([loadNotes(user), loadFeedback(), pullSeen()]).then(() => { if (me === user) { lastCheck = Date.now(); refreshDots(); showSeenErr(); } });
-            loadSub(); loadCfb(); loadBbr();
+            loadCat(); loadBbr();
           }
-          else { NOTES = null; fbLoaded = false; FBALL = []; refreshDots(); showSeenErr(); loginUI(); fbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; SUB = null; subBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; CFB = []; cfbCount.textContent = ""; cfbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; BBR = []; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; }
+          else { NOTES = null; fbLoaded = false; FBALL = []; refreshDots(); showSeenErr(); loginUI(); fbBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; CAT = null; catBox.innerHTML = catHint; BBR = []; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先到「回饋專區」分頁用 Google 登入。</p>`; }
           loadVotes();
-          loadSw(); loadCs();
+          loadSw();
         });
       } catch (err) {
         notesBox.innerHTML = `<p class="msg">登入功能載入失敗：${esc(err.code || err.message)}</p>`;
@@ -1409,7 +1080,6 @@ try {
   fail(explain(e) + "<br>" + RETRY);
 }
 </script>
-<a class="go-site two" href="https://wangchiapin.github.io/subscription/" target="_blank" rel="noopener" title="開啟 WhatsApp 群組訂閱簿（學生報名頁）">📝 WhatsApp 群組訂閱簿 <small>↗</small></a>
 <a class="go-site" href="https://wangchiapin.github.io/cadadiaunosminutos-share-zone/" target="_blank" rel="noopener" title="開啟華語老師分享區">🏠 華語老師分享區 <small>↗</small></a>
 <script type="module">
 /* ---- 排行榜總覽（只讀）：榜單登記表在這裡，新遊戲加一筆就會出現 ---- */

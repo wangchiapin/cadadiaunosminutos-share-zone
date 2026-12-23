@@ -30,7 +30,7 @@
 3. 卡片上的簡短說明（`desc`）也要跟遊戲實際內容一致。
    - 每個遊戲還要加 `cat`（分類）：`vocab` 單字與漢字、`listen` 聽力、`grammar` 文法與句子、`life` 生活情境。要新增分類就改 `CONFIG.gameCats`。沒填 `cat` 的遊戲會被放進最後面的「其他」，主控台也會提醒。
 4. 到 `stats.html` 的卡片開關清單加上 `game-<id>`。
-5. **如果這個遊戲也加進老師管理中心**：到 `stats.html#sub`「老師管理中心遊戲開關」的清單（`CS`）加一列，id 要跟 profesor 的 `GAME_IDS` 一致（寫入 `portalStatus/center-<id>`）。新遊戲還沒做好時，先勾維修中。
+5. **如果這個遊戲也加進老師管理中心**：開關在老師管理中心的「管理後台」→「遊戲開關」（清單跟著 profesor 的 `GAME_IDS`，寫入 `portalStatus/center-<id>`）。新遊戲還沒做好時，先關成維修中。
 6. **排行圖**：遊戲有寫遊玩紀錄的話，在 `rank.js` 的 `GAMES`（台灣生存日記新場景在 `SCENES`）加中西文名稱，並在 `stats.html` 的 `GN` 加中文名。`rank.js` 改版後，把兩個後台裡的 `rank.js?v=` 數字加一。
 
 沒有 `guide` 的遊戲不會出現「詳細說明」按鈕，瀏覽器主控台會出現提醒。
@@ -78,11 +78,10 @@
 - **新遊戲要加進問題回報**：遊戲端把回報寫進 `game_reports`（`game` 用新的代號），再到 `stats.html` 的 `REP_GAMES` 加一行；Firestore 規則的 `game` 清單也要加上新代號。
 - 回報只有管理員（a2224907@gmail.com）讀得到、能改、能刪；任何登入（含匿名）的人可以送出，欄位長度有限制。
 
-## 老師管理中心遊戲開關（stats.html#sub）
-- 「🔧 老師管理中心遊戲開關」分頁：勾選＝該遊戲在老師管理中心維修中，一般老師看不到卡片。
-- 寫入 Firestore `portalStatus/center-<corre|colores|bbk|dragon|ba|bei|rayo>`，`{off:true}`；沒有文件＝開放（把、被、天打雷劈例外：沒有文件＝維修中）。只有 a2224907@gmail.com 能寫（沿用現有規則）。
-- 2026-12-10：同一個分頁分成「遊戲」「小工具」兩組。小工具的文件是 `center-tool-<gram|pinyin|lookup|story|bubble>`（語法練習單、漢字加拼音、課堂速查、造句小劇場、泡泡字詞）；關閉＝其他老師的卡片顯示「即將開放」、沒有連結，管理員照常能開。沒有文件＝開放，只有泡泡字詞（`tool-bubble`）例外：沒有文件＝未開放。新增小工具要同步改 `CS` 清單和 profesor 的 `TOOLS`。
-- 管理者自己的管理中心不受影響，照常使用。
+## 老師管理中心的管理功能
+- 訂閱申請、會員、價格、回饋、遊戲開關、使用次數都在老師管理中心的「管理後台」（profesor），分享區後台不再有「訂閱管理」和「WhatsApp 群組訂閱」分頁。
+- 分享區後台仍負責：「哪些項目是訂閱限定」（「卡片開關」分頁下方，`site_catalog`）。
+- WhatsApp 群組訂閱的管理頁直接開 https://wangchiapin.github.io/subscription/form/ 。
 
 ## 宣傳彈跳公告
 
