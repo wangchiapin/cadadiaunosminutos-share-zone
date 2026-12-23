@@ -86,3 +86,87 @@ function doPost(e) {
     return out({ ok: false, error: "server", detail: String(err && err.message ? err.message : err).slice(0, 200) });
   }
 }
+
+/* =====================================================================
+ * 每 3 小時檢查：第一次用信箱登入的新會員、老師管理中心的新回饋，有新的才寄一封彙整信。
+ * （上面的訂閱申請仍然是一送出就寄。）
+ *
+ * 啟用步驟（只做一次）：
+ *  1. 左邊齒輪「專案設定」→ 勾「在編輯器中顯示 appsscript.json 資訊清單檔案」
+ *  2. 打開 appsscript.json，整個換成 apps-script/site-notify.appsscript.json 的內容 → 存檔
+ *  3. 回到這支程式貼上最新內容 → 存檔 → 上方函式選 setupCenterNotify → 按「執行」→ 允許授權
+ *  不需要重新部署（定時執行用的是存檔後的最新程式）。
+ * ===================================================================== */
+const FS_PROJECT = "subscription-48d3c";
+const ADMIN_MAIL = "a2224907@gmail.com";
+const CENTER_URL = "https://wangchiapin.github.io/profesor/#/admin";
+const BATCH = 100;   // 一次最多讀幾筆，超過的下一次接著寄
+
+function setupCenterNotify() {
+  ScriptApp.getProjectTriggers().forEach(t => {
+    if (t.getHandlerFunction() === "checkCenter") ScriptApp.deleteTrigger(t);
+  });
+  const props = PropertiesService.getScriptProperties();
+  const now = new Date().toISOString();
+  ["site_members", "center_feedback"].forEach(c => {
+    queryNew_(c, now);                                  // 先試讀，權限有問題會在這裡直接報錯
+    if (!props.getProperty("last_" + c)) props.setProperty("last_" + c, now);   // 以前的資料不寄
+  });
+  ScriptApp.newTrigger("checkCenter").timeBased().everyHours(3).create();
+  MailApp.sendEmail(ADMIN_MAIL, "【老師管理中心】通知已啟用", "之後每 3 小時檢查一次，有新會員或新回饋才會寄信。");
+}
+
+function checkCenter() {
+  const props = PropertiesService.getScriptProperties();
+  const since = c => props.getProperty("last_" + c) || new Date().toISOString();
+  const members = queryNew_("site_members", since("site_members"));
+  const feedback = queryNew_("center_feedback", since("center_feedback"));
+  const newMembers = members.filter(m => m.email !== ADMIN_MAIL);
+  const newFeedback = feedback.filter(f => f.email !== ADMIN_MAIL);
+
+  if (newMembers.length || newFeedback.length) {
+    const lines = [];
+    if (newMembers.length) {
+      lines.push("■ 第一次用信箱登入（" + newMembers.length + "）");
+      newMembers.forEach(m => lines.push("・" + (m.email || "（沒有信箱）") + (m.name ? "（" + m.name + "）" : "") + "　" + tw_(m.createdAt)));
+      lines.push("");
+    }
+    if (newFeedback.length) {
+      lines.push("■ 老師管理中心的意見回饋（" + newFeedback.length + "）");
+      newFeedback.forEach(f => lines.push("・" + tw_(f.createdAt) + "　" + (f.email || "") + "　〔" + (f.type || "") + "〕", String(f.message || ""), ""));
+    }
+    lines.push("→ 到管理後台看：" + CENTER_URL);
+    MailApp.sendEmail(ADMIN_MAIL,
+      "【老師管理中心】新會員 " + newMembers.length + "、回饋 " + newFeedback.length, lines.join("\n"));
+  }
+  // 寄出成功後才往後移，寄信失敗的話下一次會再寄
+  if (members.length) props.setProperty("last_site_members", members[members.length - 1].createdAt);
+  if (feedback.length) props.setProperty("last_center_feedback", feedback[feedback.length - 1].createdAt);
+}
+
+/** 讀某個集合裡 createdAt 比 since 新的資料（舊到新） */
+function queryNew_(collection, since) {
+  const res = UrlFetchApp.fetch("https://firestore.googleapis.com/v1/projects/" + FS_PROJECT + "/databases/(default)/documents:runQuery", {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken(), "x-goog-user-project": FS_PROJECT },
+    muteHttpExceptions: true,
+    payload: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: collection }],
+      where: { fieldFilter: { field: { fieldPath: "createdAt" }, op: "GREATER_THAN", value: { timestampValue: since } } },
+      orderBy: [{ field: { fieldPath: "createdAt" }, direction: "ASCENDING" }],
+      limit: BATCH
+    } })
+  });
+  if (res.getResponseCode() !== 200) throw new Error("讀取 " + collection + " 失敗（" + res.getResponseCode() + "）：" + res.getContentText().slice(0, 500));
+  return JSON.parse(res.getContentText()).filter(r => r.document).map(r => {
+    const o = {};
+    const f = r.document.fields || {};
+    Object.keys(f).forEach(k => { o[k] = f[k].stringValue !== undefined ? f[k].stringValue : f[k].timestampValue; });
+    return o;
+  });
+}
+
+function tw_(iso) {
+  return Utilities.formatDate(new Date(iso), "Asia/Taipei", "MM/dd HH:mm");
+}
