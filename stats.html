@@ -23,7 +23,9 @@ body{margin:0;font-size:15px;font-family:"Noto Sans TC","Segoe UI",system-ui,san
 h1{font-size:20px;margin:0 -16px 12px;padding:14px 18px;background:var(--paper);border-bottom:2px solid var(--line)}
 h2{font-size:17px;margin:22px 0 8px}
 p.note{color:var(--soft);font-size:.88rem;margin:0 0 14px}
-.owner{display:flex;gap:8px;align-items:center;font-size:.9rem;background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0}
+.exclude{font-size:.9rem;background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0}
+.owner{display:flex;gap:8px;align-items:center}
+#plMine{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
 .tile small{color:var(--soft);font-size:.8rem;display:block}
@@ -68,6 +70,7 @@ button{font:inherit;font-weight:700;padding:6px 16px;border:2px solid var(--ink)
 .fbi small{color:var(--soft);font-size:.78rem}
 .fbi .acts{float:right;display:flex;gap:6px}
 .fbi .acts button{font-size:.75rem;padding:2px 8px;background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+@media(max-width:600px){.fbi.fb{display:flex;flex-direction:column}.fbi.fb>.acts{order:1;float:none;justify-content:flex-end;margin-top:8px}.fbi.fb>.vslot{order:2}}
 .bbr-ppl{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
 .bbr-ppl figure{margin:0;text-align:center;font-size:.72rem;color:var(--soft)}
 .bbr-ppl img{display:block;width:56px;height:70px;object-fit:cover;object-position:top;border-radius:8px;background:#f3f6fa;border:2px solid var(--line)}
@@ -150,7 +153,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 .ck-grid .box h3 span{color:var(--soft);font-weight:400;font-size:.85rem}
 /* 電腦版寬螢幕：放寬頁面，區塊分左右（或三）欄；手機與窄視窗不變 */
 @media(min-width:1100px){
-  body[data-tab="plays"] .wrap>p.note,body[data-tab="plays"] .owner{display:none}
+  body[data-tab="plays"] .wrap>p.note{display:none}
   .tabpane[data-pane="plays"]>.pl-head>h2{margin:14px 0 6px}
   .pl-filters{margin-bottom:10px}
   #plWho{max-width:300px}
@@ -170,8 +173,9 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   .tabpane[data-pane="stats"].cols.on{display:grid;column-width:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 32px;align-items:start}
   .tabpane[data-pane="stats"]>.blk:first-child{grid-column:1/-1}
   .tabpane[data-pane="stats"] .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
-  #swBox{column-width:420px;column-gap:32px}
-  #swBox .sw-group{break-inside:avoid}
+  #swBox{column-count:3;column-gap:32px}
+  #swBox .sw-item{break-inside:avoid}
+  #swBox .sw-group h3{break-after:avoid}
 }
 /* 一般電腦螢幕（1300～1599px）：玩家在左、最近幾局在右，兩個框一樣高（約 13 列），超過的在框裡上下捲 */
 @media(min-width:1300px) and (max-width:1599.98px){
@@ -210,7 +214,10 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 <div class="wrap">
   <h1><span>📊 網站統計</span><a class="go-site" href="https://wangchiapin.github.io/cadadiaunosminutos-share-zone/" target="_blank" rel="noopener" title="開啟華語老師分享區">🏠 華語老師分享區 <small>↗</small></a></h1>
 
-  <label class="owner"><input type="checkbox" id="owner"> 這台裝置的瀏覽不計入統計（你自己的電腦、手機各勾一次）</label>
+  <div class="exclude">
+    <label class="owner"><input type="checkbox" id="owner"> 這台裝置的瀏覽和點擊不計入統計（你自己的電腦、手機各勾一次）</label>
+    <div id="plMine"></div>
+  </div>
 
   <div class="acct" id="acct"></div>
 
@@ -287,7 +294,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <section class="tabpane" data-pane="plays">
   <div class="pl-head">
     <h2>遊玩紀錄</h2>
-    <details class="pl-help"><summary>ⓘ 說明</summary><p class="note">每個遊戲被玩了幾次（玩完／沒玩完）、什麼時候玩、哪些玩家玩了幾次。資料在 memorma 專案的 <code>plays</code>（每一局）和 <code>visits</code>（訪客：每台裝置每天每個遊戲算一次）。需要用管理員 Google 帳號登入才讀得到。玩家名字是遊戲裡填的暱稱；沒填的遊戲顯示「匿名裝置」加裝置編號後四碼。「沒玩完」＝按了開始但沒有跑到結算畫面。</p><p class="note">每次載入會讀取範圍內的所有紀錄（上限 1000 筆），免費額度每天可讀 5 萬筆，所以平常看「今天」或「最近 7 天」就好。紀錄越積越多時，可按下方按鈕清掉舊的。</p><p class="note">「全部累計」（10/21 起）只顯示總數和各遊戲總表。讀過的紀錄會記在這個瀏覽器，之後只讀上次往前 2 天到今天；清掉的舊紀錄照樣算，但換瀏覽器或清除瀏覽器資料後就讀不回清掉的部分。</p></details>
+    <details class="pl-help"><summary>ⓘ 說明</summary><p class="note">每個遊戲被玩了幾次（玩完／沒玩完）、什麼時候玩、哪些玩家玩了幾次。資料在 memorma 專案的 <code>plays</code>（每一局）和 <code>visits</code>（訪客：每台裝置每天每個遊戲算一次）。需要用管理員 Google 帳號登入才讀得到。玩家名字是遊戲裡填的暱稱；沒填的遊戲顯示「匿名裝置」加裝置編號後四碼。「沒玩完」＝按了開始但沒有跑到結算畫面。</p><p class="note">每次載入會讀取範圍內的所有紀錄（上限 1000 筆），免費額度每天可讀 5 萬筆，所以平常看「今天」或「最近 7 天」就好。紀錄越積越多時，可按這裡的按鈕清掉舊的。</p><p class="note"><button id="plPurge" type="button" class="ghost">🧹 清除舊紀錄…</button></p><p class="note">「全部累計」（10/21 起）只顯示總數和各遊戲總表。讀過的紀錄會記在這個瀏覽器，之後只讀上次往前 2 天到今天；清掉的舊紀錄照樣算，但換瀏覽器或清除瀏覽器資料後就讀不回清掉的部分。</p></details>
   </div>
   <div class="row pl-filters">
     <select id="plDays" aria-label="日期範圍"><option value="1">今天</option><option value="7" selected>最近 7 天</option><option value="30">最近 30 天</option><option value="all">全部累計</option></select>
@@ -295,10 +302,8 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
     <select id="plStatus" aria-label="狀態"><option value="">全部狀態</option><option value="done">只看玩完</option><option value="open">只看沒玩完</option></select>
     <input type="text" id="plWho" placeholder="找玩家（名字或裝置編號）" aria-label="找玩家">
     <button id="plLoad" type="button">載入</button>
-    <button id="plPurge" type="button" class="ghost">🧹 清除舊紀錄…</button>
     <span id="plAuth" class="pl-auth"></span>
   </div>
-  <div class="box" id="plMine" style="margin-bottom:12px"></div>
   <details class="box" id="plRank" style="margin-bottom:12px;padding:10px 14px"><summary style="cursor:pointer;font-weight:700">🏆 遊戲排行圖（IG 限時動態）</summary><div id="rkBox"></div></details>
   <div id="plBox"><div class="box"><p class="msg">登入管理員後，按「載入」。</p></div></div>
   </section>
@@ -491,12 +496,12 @@ try {
           const list = FBALL.filter(pass);
           fbBox.innerHTML = `<div class="fb-bar">${FILTERS.map(([k,l]) => `<button data-f="${k}" class="${k===fbFilter?"on":""}">${l}</button>`).join("")}
               <span class="sp"></span><button id="fbCsv">匯出 CSV（目前篩選）</button></div>` +
-            (list.length ? list.map(x => `<div class="fbi ${x.done ? "done" : ""}">
-              <span class="acts">${x.kind === "pinyin" ? `<button data-newvote="${esc(x.id)}">🗳️ 建立投票</button>` : ""}<button data-done="${esc(x.id)}">${x.done ? "改回未處理" : "✓ 已處理"}</button><button data-del="${esc(x.id)}">刪除</button></span>
+            (list.length ? list.map(x => `<div class="fbi fb ${x.done ? "done" : ""}">
+              <span class="acts">${x.kind === "pinyin" ? `<button data-newvote="${esc(x.id)}">🗳️ 建立投票</button>` : ""}<button data-done="${esc(x.id)}">${x.done ? "改回未處理" : "✓ 已處理"}</button><button data-del="${esc(x.id)}">刪除</button></span><div class="fb-body">
               ${newMark("feedback", x.id)}<span class="tag ${esc(x.type)}">${esc(nm(x.type))}</span><span class="tag ${x.kind==="pinyin"?"pinyin":""}">${esc(nm(x.kind))}</span><span class="vmark" data-fid="${esc(x.id)}"></span>
               <b>${esc(nm(x.target))}</b>${x.app ? ` · ${esc(nm(x.app))}` : ""}
               <br><small>${esc(x.when)} · ${esc(x.name || "（沒留名字）")}${x.contact ? " · 聯絡：" + esc(x.contact) : ""} · ${x.lang === "es" ? "西文" : "中文"}</small>
-              <p>${esc(x.message)}</p><div class="vslot" data-slot="${esc(x.id)}"></div></div>`).join("") : `<p class="msg">沒有符合的回饋。</p>`);
+              <p>${esc(x.message)}</p></div><div class="vslot" data-slot="${esc(x.id)}"></div></div>`).join("") : `<p class="msg">沒有符合的回饋。</p>`);
           fbBox.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { fbFilter = b.dataset.f; drawFb(); });
           markVoted();
           fbBox.querySelectorAll("[data-done]").forEach(b => b.onclick = async () => {
