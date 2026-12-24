@@ -358,10 +358,10 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   // 收件匣紅點＝底下三個分頁的未讀加起來
   const sumDots = () => {
     const num = id => { const el = document.getElementById(id); return el.hidden ? 0 : parseInt(el.textContent.replace(/[^0-9]/g, ""), 10) || 0; };
-    const total = num("fbDot") + num("voteDot") + num("bbrCount"), el = document.getElementById("inboxDot");
+    const total = num("fbDot") + num("voteDot") + (+document.getElementById("bbrCount").dataset.new || 0), el = document.getElementById("inboxDot");
     el.hidden = !total; el.textContent = total > 99 ? "99+" : total || "";
   };
-  new MutationObserver(sumDots).observe(document.getElementById("tabs"), { subtree: true, childList: true, characterData: true, attributeFilter: ["hidden"] });
+  new MutationObserver(sumDots).observe(document.getElementById("tabs"), { subtree: true, childList: true, characterData: true, attributeFilter: ["hidden", "data-new"] });
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1), false));
   showTab(location.hash.slice(1) || get("statsTab") || "stats", false);
   window.__showTab = showTab;
@@ -444,7 +444,7 @@ try {
       try {
         const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } =
           await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
-        const { orderBy, limit, deleteDoc, doc, addDoc, serverTimestamp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+        const { orderBy, limit, deleteDoc, doc, addDoc, serverTimestamp, Timestamp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
         const auth = getAuth(app);
         const acct = document.getElementById("acct");
         const drawAcct = user => {
@@ -711,11 +711,11 @@ try {
         const REP_COLL = g => g === "bbk" ? "bbk_reports" : "game_reports";
         const REP_QT = { A: "排句子", L: "聽力選圖", P: "選句子", T: "把⇒被轉換" };
         const REP_IMGK = { b: "之前", a: "之後", ok: "正確答案", pick: "學生選的" };
-        let BBR = [], bbrFilter = "open", bbrGame = "all", bbrWarn = "";
+        let BBR = [], bbrFilter = "open", bbrGame = "all", bbrWarn = "", bbrLoaded = false;
         const repEnd = t => String(t || "").replace(/。$/, "");
         /* 圖是學生端送來的 SVG 字串：只用 <img> 的 data 網址顯示（圖片裡的程式不會執行），而且要像我們畫的圖才收 */
         const repSvg = svg => (typeof svg === "string" && svg.startsWith("<svg") && svg.length < 12000) ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) : "";
-        const repHead = x => `<span class="acts"><button data-bdone="${esc(x._id)}">${x.done ? "改回未處理" : "✓ 已處理"}</button><button data-bdel="${esc(x._id)}">刪除</button></span>
+        const repHead = x => `${newMark("reports", x._id)}<span class="acts"><button data-bdone="${esc(x._id)}">${x.done ? "改回未處理" : "✓ 已處理"}</button><button data-bdel="${esc(x._id)}">刪除</button></span>
               <span class="tag ${x.why === "wrong" ? "pinyin" : x.why === "image" ? "game" : ""}">${esc(BBR_WHY[x.why] || x.why)}</span>`;
         function repItem(x){
           if (x.game === "bbk") return `<div class="fbi ${x.done ? "done" : ""}">${repHead(x)}
@@ -753,25 +753,26 @@ try {
             `<span class="sp"></span><button id="bbrReload">重新整理</button><button id="bbrCsv">匯出 CSV</button></div>` +
             (list.length ? list.map(repItem).join("") : `<p class="msg">沒有符合的回報。</p>`);
         }
+        const readReports = async (name, tag, since) => {
+          const snap = await getDocs(query(collection(db, name), ...(since ? [where("at", ">", Timestamp.fromMillis(since))] : []), orderBy("at", "desc"), limit(500)));
+          return snap.docs.map(d => { const x = d.data();
+            /* 文件編號放 _id（game_reports 的 id 欄位是句子編號，不能蓋掉） */
+            return { ...x, _id: d.id, game: tag || x.game, when: x.at ? x.at.toDate().toLocaleString("zh-TW", { hour12: false }) : "", ts: x.at ? x.at.toMillis() : 0 }; });
+        };
         async function loadBbr(){
           bbrBox.innerHTML = `<p class="msg">讀取中…</p>`; bbrWarn = "";
-          const rd = async (name, tag) => {
-            const snap = await getDocs(query(collection(db, name), orderBy("at", "desc"), limit(500)));
-            return snap.docs.map(d => { const x = d.data();
-              /* 文件編號放 _id（game_reports 的 id 欄位是句子編號，不能蓋掉） */
-              return { ...x, _id: d.id, game: tag || x.game, when: x.at ? x.at.toDate().toLocaleString("zh-TW", { hour12: false }) : "", ts: x.at ? x.at.toMillis() : 0 }; });
-          };
-          const [a, b] = await Promise.allSettled([rd("bbk_reports", "bbk"), rd("game_reports")]);
+          const [a, b] = await Promise.allSettled([readReports("bbk_reports", "bbk"), readReports("game_reports")]);
           const why = r => r.reason && (r.reason.code === "timeout" ? explain(r.reason) : (r.reason.code || r.reason.message));
           if (a.status === "rejected" && b.status === "rejected") {
-            BBR = []; bbrCount.textContent = "";
+            BBR = []; bbrCount.textContent = ""; bbrLoaded = false; refreshDots();
             bbrBox.innerHTML = `<p class="msg">讀不到問題回報（${esc(why(a))}）。請確認登入的是你的帳號，且已貼上新版規則。</p>`;
             return;
           }
           if (a.status === "rejected") bbrWarn = `比比看的回報讀不到（${why(a)}）。`;
           if (b.status === "rejected") bbrWarn = `把、被、聲調偵探的回報讀不到（${why(b)}）：請確認已貼上新版規則（game_reports）。`;
           BBR = [...(a.value || []), ...(b.value || [])].sort((p, q) => q.ts - p.ts);
-          drawBbr();
+          bbrLoaded = !bbrWarn;
+          drawBbr(); refreshDots();
         }
         bbrBox.addEventListener("change", e => { if (e.target.id === "bbrGameSel") { bbrGame = e.target.value; drawBbr(); } });
         bbrBox.addEventListener("click", async e => {
@@ -808,7 +809,7 @@ try {
         const { getDoc: getDocSeen } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
         const seenRef = doc(db, "site_admin", "statsSeen"), SEEN_KEY = "statsSeen";
         let SEEN = null, seenErr = "", seenBusy = false, lastCheck = 0;
-        const FRESH = { notes: new Map(), feedback: new Map(), votes: new Map() };   // 這次打開分頁時要標「新」的項目
+        const FRESH = { notes: new Map(), feedback: new Map(), votes: new Map(), reports: new Map() };   // 這次打開分頁時要標「新」的項目
         function newMark(kind, id){
           if (!FRESH[kind].has(id)) return "";
           return `<span class="newmark">${kind === "votes" ? `新 +${FRESH[kind].get(id)} 票` : "新"}</span>`;
@@ -818,7 +819,7 @@ try {
           if (!a) return b || null;
           if (!b) return a;
           const out = {};
-          for (const k of ["notes", "feedback"]) if (a[k] != null || b[k] != null) out[k] = Math.max(a[k] || 0, b[k] || 0);
+          for (const k of ["notes", "feedback", "reports"]) if (a[k] != null || b[k] != null) out[k] = Math.max(a[k] || 0, b[k] || 0);
           if (a.votes || b.votes) {
             out.votes = { ...(a.votes || {}) };
             for (const [id, c] of Object.entries(b.votes || {})) out.votes[id] = Math.max(out.votes[id] || 0, c);
@@ -853,7 +854,7 @@ try {
         const setDot = (id, count) => { const el = document.getElementById(id); el.hidden = !count; el.textContent = count > 99 ? "99+" : count || ""; };
         // 依目前資料更新紅點；如果正在看那個分頁，就記成看過，並在項目旁標「新」
         function refreshDots(){
-          if (!me || !SEEN) { setDot("fbDot", 0); setDot("voteDot", 0); return; }
+          if (!me || !SEEN) { setDot("fbDot", 0); setDot("voteDot", 0); bbrCount.dataset.new = 0; return; }
           const tab = document.visibilityState === "visible" ? document.body.dataset.tab : "";
           let changed = false;
           // 第一次使用：現有資料都當作看過
@@ -879,6 +880,17 @@ try {
             } else voteCount = un.reduce((a, [, d]) => a + d, 0);
           }
           setDot("voteDot", voteCount);
+          // 問題回報：分頁上的數字是「未處理」，收件匣只加「還沒看過」的
+          let repCount = 0;
+          if (bbrLoaded) {
+            if (SEEN.reports == null) { SEEN.reports = BBR.reduce((a, x) => Math.max(a, x.ts), 0); changed = true; }
+            const un = BBR.filter(x => x.ts > SEEN.reports);
+            if (tab === "reports" && un.length) {
+              un.forEach(x => FRESH.reports.set(x._id, 1));
+              SEEN.reports = un.reduce((a, x) => Math.max(a, x.ts), SEEN.reports); changed = true; drawBbr();
+            } else repCount = un.length;
+          }
+          bbrCount.dataset.new = repCount;
           if (changed) pushSeen();
         }
         // 正在填投票表單時先不重畫，以免打到一半的字不見
@@ -896,8 +908,10 @@ try {
               const have = new Set(list.map(x => x.id));
               return snap.docs.map(row).filter(x => !have.has(x.id));
             };
-            const [nn, nf, nv] = await Promise.allSettled([
-              NOTES ? newer("portalNotes", NOTES, noteRow) : [], fbLoaded ? newer("portalFeedback", FBALL, fbRow) : [], votesLoaded ? fetchVotes() : null]);
+            const lastRep = BBR.reduce((a, x) => Math.max(a, x.ts), 0);
+            const newRep = (coll, tag) => bbrLoaded ? readReports(coll, tag, lastRep) : [];
+            const [nn, nf, nv, nb, ng] = await Promise.allSettled([
+              NOTES ? newer("portalNotes", NOTES, noteRow) : [], fbLoaded ? newer("portalFeedback", FBALL, fbRow) : [], votesLoaded ? fetchVotes() : null, newRep("bbk_reports", "bbk"), newRep("game_reports")]);
             if (me !== user) return;
             if (nn.value && nn.value.length) { NOTES = [...nn.value, ...NOTES]; drawNotes(); }
             if (nf.value && nf.value.length) { FBALL = [...nf.value, ...FBALL]; if (!typing(fbBox)) drawFb(); }
@@ -905,6 +919,9 @@ try {
               const key = l => l.map(v => [v.id, v.agree, v.disagree, v.active].join()).sort().join(";");
               if (key(nv.value) !== key(VALL)) { VALL = nv.value; if (!typing(voteBox)) drawVotes(); }
             }
+            const have = new Set(BBR.map(x => x._id));
+            const reps = [...(nb.value || []), ...(ng.value || [])].filter(x => !have.has(x._id));
+            if (reps.length) { BBR = [...reps, ...BBR].sort((p, q) => q.ts - p.ts); drawBbr(); }
             refreshDots();
           } finally { seenBusy = false; }
         }
@@ -913,6 +930,7 @@ try {
           // 離開分頁後，「新」標記就拿掉
           if (tab !== "feedback" && (FRESH.notes.size || FRESH.feedback.size)) { FRESH.notes.clear(); FRESH.feedback.clear(); drawNotes(); if (fbLoaded && !typing(fbBox)) drawFb(); }
           if (tab !== "votes" && FRESH.votes.size) { FRESH.votes.clear(); if (!typing(voteBox)) drawVotes(); }
+          if (tab !== "reports" && FRESH.reports.size) { FRESH.reports.clear(); drawBbr(); }
           refreshDots();
         });
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 30000) checkNew(); });
@@ -1019,7 +1037,7 @@ try {
             Promise.all([loadNotes(user), loadFeedback(), pullSeen()]).then(() => { if (me === user) { lastCheck = Date.now(); refreshDots(); showSeenErr(); } });
             loadBbr();
           }
-          else { NOTES = null; fbLoaded = false; FBALL = []; refreshDots(); showSeenErr(); loginUI(); fbBox.innerHTML = `<p class="msg">請先按上面的「用 Google 登入」。</p>`; BBR = []; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先按上面的「用 Google 登入」。</p>`; }
+          else { NOTES = null; fbLoaded = false; FBALL = []; refreshDots(); showSeenErr(); loginUI(); fbBox.innerHTML = `<p class="msg">請先按上面的「用 Google 登入」。</p>`; BBR = []; bbrLoaded = false; bbrCount.textContent = ""; bbrBox.innerHTML = `<p class="msg">請先按上面的「用 Google 登入」。</p>`; }
           loadVotes();
           loadSw();
         });
