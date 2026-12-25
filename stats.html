@@ -25,7 +25,11 @@ h2{font-size:17px;margin:22px 0 8px}
 p.note{color:var(--soft);font-size:.88rem;margin:0 0 14px}
 .exclude{font-size:.9rem;background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0}
 .owner{display:flex;gap:8px;align-items:center}
-#plMine{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.exclude h3{font-size:.95rem;margin:0 0 6px}
+.warn-own{display:block;width:100%;margin:10px 0 0;padding:8px 12px;text-align:left;font-size:.88rem;border-radius:10px;border:2px solid var(--gold);background:var(--paper);color:var(--ink)}
+.warn-own[hidden],body[data-tab="mine"] .warn-own{display:none}
+.top-right{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.top-right .acct{font-weight:400}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
 .tile small{color:var(--soft);font-size:.8rem;display:block}
@@ -176,6 +180,9 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   #swBox{column-count:3;column-gap:32px}
   #swBox .sw-item{break-inside:avoid}
   #swBox .sw-group h3{break-after:avoid}
+  button{border-radius:10px}
+  #rkBox button{border-radius:10px!important}   /* rank.js 的按鈕是寫在元素上的樣式 */
+  .pop-item button[data-pa="delete"]{background:var(--paper);color:var(--brick);border-color:var(--brick)}
 }
 /* 一般電腦螢幕（1300～1599px）：玩家在左、最近幾局在右，兩個框一樣高（約 13 列），超過的在框裡上下捲 */
 @media(min-width:1300px) and (max-width:1599.98px){
@@ -212,12 +219,9 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 </head>
 <body>
 <div class="wrap">
-  <h1><span>📊 網站統計</span><a class="go-site" href="https://wangchiapin.github.io/cadadiaunosminutos-share-zone/" target="_blank" rel="noopener" title="開啟華語老師分享區">🏠 華語老師分享區 <small>↗</small></a></h1>
+  <h1><span>📊 網站統計</span><span class="top-right" id="topRight"><a class="go-site" href="https://wangchiapin.github.io/cadadiaunosminutos-share-zone/" target="_blank" rel="noopener" title="開啟華語老師分享區">🏠 華語老師分享區 <small>↗</small></a></span></h1>
 
-  <div class="exclude">
-    <label class="owner"><input type="checkbox" id="owner"> 這台裝置的瀏覽和點擊不計入統計（你自己的電腦、手機各勾一次）</label>
-    <div id="plMine"></div>
-  </div>
+  <button type="button" class="warn-own" id="ownWarn" hidden>⚠️ 這台裝置的首頁瀏覽和點擊目前會計入統計（點我設定）</button>
 
   <div class="acct" id="acct"></div>
 
@@ -238,6 +242,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
     <button data-tab="votes" data-in="inbox">🗳 讀音投票<span class="dot" id="voteDot" hidden></span></button>
     <button data-tab="switch" data-in="site">🔧 卡片開關</button>
     <button data-tab="popup" data-in="site">📢 彈跳公告</button>
+    <button data-tab="mine" data-in="site">📵 我的裝置</button>
   </nav>
   </div>
 
@@ -321,6 +326,19 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <div class="pop-mask" id="popMask" hidden><div class="pop-view" id="popView"></div></div>
   </section>
 
+  <section class="tabpane" data-pane="mine">
+  <h2>我的裝置</h2>
+  <p class="note">不想把自己的操作算進統計，在這裡設定。下面兩塊管的東西不一樣。</p>
+  <div class="exclude">
+    <h3>首頁的瀏覽和點擊</h3>
+    <label class="owner"><input type="checkbox" id="owner"> 這台裝置的瀏覽和點擊不計入統計（你自己的電腦、手機各勾一次）</label>
+  </div>
+  <div class="exclude">
+    <h3>遊戲的遊玩紀錄</h3>
+    <div id="plMine"></div>
+  </div>
+  </section>
+
   <section class="tabpane" data-pane="dl">
   <h2>字體實際下載（GitHub Releases）</h2>
   <div class="row">
@@ -333,7 +351,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 <script>
 /* ---- 分頁（網址 #sub 之類可直接開到某一頁；記住上次的分頁）---- */
 (function(){
-  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "dl", "popup"];
+  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "dl", "popup", "mine"];
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const last = {};   // 每一類上次看的分頁
@@ -379,9 +397,19 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 /* ---- 自己的裝置不計入 ---- */
 const ownerBox = document.getElementById("owner");
 try { ownerBox.checked = localStorage.getItem("portal-owner") === "1"; } catch(e){}
+const ownWarn = document.getElementById("ownWarn");
+ownWarn.hidden = ownerBox.checked;
+ownWarn.addEventListener("click", () => { window.__showTab("mine", true); window.scrollTo(0, 0); });
 ownerBox.addEventListener("change", () => {
   try { ownerBox.checked ? localStorage.setItem("portal-owner","1") : localStorage.removeItem("portal-owner"); } catch(e){}
+  ownWarn.hidden = ownerBox.checked;
 });
+/* ---- 電腦版：登入資訊放到右上角；手機維持原位 ---- */
+(function(){
+  const acct = document.getElementById("acct"), nav = document.querySelector(".nav"), wide = matchMedia("(min-width:1100px)");
+  const place = () => { if (wide.matches) document.getElementById("topRight").appendChild(acct); else nav.before(acct); };
+  wide.addEventListener("change", place); place();
+})();
 
 const n = v => (v || 0).toLocaleString();
 
@@ -1354,6 +1382,7 @@ const MyDev = (() => {
   return { load, add, excluding, panel };
 })();
 const drawMine = MyDev.panel($("plMine"), () => { if (loaded) render(); });
+$("plMine").querySelector("details").open = true;   // 獨立分頁，預設展開
 let C = null, plays = [], visits = [], loaded = false, capped = false, total = null, loadNo = 0;   // total＝全部累計的資訊（其他期間是 null）
 const rankLib = () => import("./rank.js?v=3");
 let totalRun = null;   // 全部累計讀取中就共用同一次，連按「載入」不會重複讀
