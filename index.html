@@ -1553,7 +1553,8 @@ nav a:hover{border-color:var(--ink); background:var(--yellow-soft)}
 @media (max-width:720px){ .hero{grid-template-columns:1fr; padding-top:32px} .bubble{width:160px; padding:18px 14px; order:-1; justify-self:start} .bubble b{font-size:1.7rem} .bubble small{font-size:1rem} }
 
 /* ---- sections ---- */
-section{padding:44px 0}
+section{padding:24px 0}
+.cat{padding:0}
 .sec-head{display:flex; align-items:center; gap:12px; margin-bottom:10px}
 .sec-head .mark{width:18px; height:18px; background:var(--red); border:var(--bd); border-radius:50%}
 .sec-head h2{font-family:var(--display); font-weight:900; font-size:clamp(1.5rem,4vw,2rem); margin:0}
@@ -1720,6 +1721,12 @@ summary{cursor:pointer; font-weight:900; font-size:.92rem}
 
 /* ---- feedback ---- */
 .fb{background:var(--paper); border:var(--bd); border-radius:20px; box-shadow:var(--shadow); padding:24px; max-width:760px}
+/* 電腦版回饋專區：左邊標題和說明、右邊表單 */
+@media (min-width:900px){
+  #feedback{display:grid; grid-template-columns:300px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:32px; align-items:start}
+  #feedback .sec-head, #feedback .sec-intro{grid-column:1}
+  #feedback .fb{grid-column:2; grid-row:1 / span 2; max-width:none}
+}
 .fb-types{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px}
 .fb-type{display:flex; align-items:center; justify-content:center; gap:8px; padding:14px; font:inherit; font-size:1.05rem; font-weight:900; border:var(--bd); border-radius:14px; background:var(--paper); box-shadow:var(--shadow-sm); cursor:pointer; transition:transform .12s, box-shadow .12s, background .12s}
 .fb-type:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--ink)}
@@ -1773,11 +1780,11 @@ summary{cursor:pointer; font-weight:900; font-size:.92rem}
 .cat-nav{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 6px}
 .cat-chip{display:inline-flex; align-items:center; gap:6px; text-decoration:none; font-weight:900; font-size:.92rem; padding:7px 15px; border-radius:999px; border:var(--bd); background:var(--paper); color:var(--ink); box-shadow:var(--shadow-sm); transition:transform .12s, box-shadow .12s}
 .cat-chip:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink)}
-.cat-head{display:flex; align-items:center; gap:10px; margin:36px 0 16px; flex-wrap:wrap}
+.cat-head{display:flex; align-items:center; gap:10px; margin:48px 0 16px; flex-wrap:wrap}
 .cat-head .mark{width:16px; height:16px; background:var(--yellow); border:var(--bd); border-radius:50%}
 .cat-head h3{margin:0; font-family:var(--display); font-weight:900; font-size:1.3rem}
 .cat-head .cat-count{font-size:.8rem; font-weight:700; padding:1px 10px; border-radius:999px; border:2px solid var(--ink); background:var(--yellow-soft)}
-.cat:first-child .cat-head{margin-top:26px}
+.cat:first-child .cat-head{margin-top:20px}
 .card.off{background:#efece4; filter:grayscale(.85); opacity:.85}
 .card.off:hover{transform:none; box-shadow:var(--shadow)}
 .fix-badge{position:absolute; top:-10px; right:12px; padding:3px 11px; font-size:.78rem; font-weight:900; background:var(--yellow); color:var(--ink); border:var(--bd); border-radius:999px; box-shadow:var(--shadow-sm); filter:none}
@@ -3133,7 +3140,11 @@ const goCenterBtn = () => `<a class="btn btn-jade" href="${CENTER_URL}" target="
 function renderSub(){
   const box = document.getElementById("subPanel"); if (!box) return;
   const head = `<h3>${esc(t(UI.cardTitle))}</h3>`;
-  if (isOff("sub-site")) { box.innerHTML = `${head}<p class="sub-msg">🔧 ${esc(t(UI.fixing))}</p>`; return; }
+  // 訂閱維修中：整個區塊、選單和首頁按鈕一起藏起來
+  const subOff = isOff("sub-site");
+  document.getElementById("subscribe").hidden = subOff;
+  document.querySelectorAll('header a[href="#subscribe"], .ctas a[href="#subscribe"]').forEach(a => a.style.display = subOff ? "none" : "");
+  if (subOff) { box.innerHTML = `${head}<p class="sub-msg">🔧 ${esc(t(UI.fixing))}</p>`; return; }
   if (!SUBST.ready) { box.innerHTML = `${head}${compareHtml()}<p class="sub-msg">${esc(t(UI.subLoading))}</p>`; return; }
   const f = SUBST.form, u = SUBST.user;
   const prices = `<h3 class="sub-sec">${esc(t(UI.priceTitle))}</h3><div class="sub-prices">${["month", "year"].map(pl => `<div class="sub-price"><b>${esc(planLabel(pl))}</b>
@@ -3343,7 +3354,7 @@ try {
     if(document.getElementById('hgCopy'))return;
     var d=document.createElement('div'); d.id='hgCopy';
     d.textContent='© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados';
-    d.style.cssText='position:fixed;left:48px;right:48px;bottom:calc(2px + env(safe-area-inset-bottom,0px));text-align:center;font:10px/1.3 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:rgba(120,120,120,.85);pointer-events:none;user-select:none;z-index:1;';
+    d.style.cssText='padding:0 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:center;font:10px/1.3 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:rgba(120,120,120,.85);user-select:none;';
     document.body.appendChild(d);
   }
   if(document.body)mk(); else document.addEventListener('DOMContentLoaded',mk);
