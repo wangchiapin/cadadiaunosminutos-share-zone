@@ -2750,10 +2750,14 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   const closeBuy = () => { bm.hidden = true; try { localStorage.setItem("gt-buy-notice", todayTW()); } catch(e){} };
   document.getElementById("buyClose").addEventListener("click", closeBuy);
   document.getElementById("buyLater").addEventListener("click", closeBuy);
-  document.getElementById("buyDm").addEventListener("click", closeBuy);
+  document.getElementById("buyDm").addEventListener("click", e => {
+    // 後台「完整版購買」：只在按鈕連到購買表單時記（歸在 download_ 底下，Firestore 規則不用改）
+    if (e.currentTarget.href.startsWith(GTPopup.BUY_FORM)) track("download_buyform");
+    closeBuy();
+  });
   bm.addEventListener("click", e => { if (e.target === bm) closeBuy(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && !bm.hidden) closeBuy(); });
-  document.getElementById("dlList").addEventListener("click", e => { if (e.target.closest("[data-buy]")) openBuy(true); });
+  document.getElementById("dlList").addEventListener("click", e => { if (e.target.closest("[data-buy]")) { track("download_buyopen"); openBuy(true); } });
   let buySeen = ""; try { buySeen = localStorage.getItem("gt-buy-notice") || ""; } catch(e){}
   const otherNotice = () => {
     if (ntSeen !== ntMark()) nm.hidden = false;
