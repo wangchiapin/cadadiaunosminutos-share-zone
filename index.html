@@ -68,7 +68,7 @@ const withRef = url => {       // 只有購買表單的連結會加推薦碼
    之後每發新 Release：把 RELEASE_AFTER 改成新的 tag（Release 名稱），推上去就好。
    ⚠ 新 Release 要放齊所有公開檔案：三種字體 zip、GoodTeacher-PPT-0.zip、GoodTeacher-Install-Guide.pdf。 */
 const RELEASE_BEFORE = "2026-11-15";
-const RELEASE_AFTER  = "2026-12-01";
+const RELEASE_AFTER  = "2026-12-25";
 const relUrl = file => "https://github.com/wangchiapin/GoodTeacher/releases/download/" + (isFreeNow() ? RELEASE_AFTER : RELEASE_BEFORE) + "/" + file;
 
 const CONFIG = {
@@ -2388,7 +2388,7 @@ function fontNow(){
 /* 開賣後的字體區 */
 function saleFont(all, n, f){
   const s = CONFIG.fontSale;
-  return { desc: s.desc, changelog: [...s.changelog, ...n.changelog, ...f.changelog],
+  return { desc: s.desc, updated: "2026-12-01", changelog: [...s.changelog, ...n.changelog, ...f.changelog],
            downloads: s.downloadIds.map(id => { const d = all.find(x => x.id === id);
              return { ...d, note: s.notes[id] || d.note, url: id === "full" ? withRef(GTPopup.BUY_FORM) : d.url }; }) };
 }
