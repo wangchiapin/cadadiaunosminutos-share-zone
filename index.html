@@ -1605,7 +1605,9 @@ button.dl{width:100%; font:inherit; color:inherit; text-align:left; cursor:point
 .dl[aria-disabled="true"] .ic{background:#999; border-color:#999}
 h4{font-size:1rem; font-weight:900; margin:20px 0 8px}
 h4:first-child{margin-top:0}
-.req{white-space:pre-line; font-size:.9rem; background:var(--yellow-soft); border:2px dashed var(--ink); border-radius:10px; padding:10px 14px; margin:0}
+.req-box{container-type:inline-size}
+.req{white-space:pre-line; font-size:clamp(10px, calc((100cqi - 32px) / 42.5), .9rem); background:var(--yellow-soft); border:2px dashed var(--ink); border-radius:10px; padding:10px 14px; margin:0}
+@media (max-width:600px){ .req{font-size:.9rem} }
 details{border-top:2px solid var(--ink); margin-top:18px; padding-top:12px}
 summary{cursor:pointer; font-weight:900; font-size:.92rem}
 .log{list-style:none; padding:0; margin:10px 0 0; font-size:.88rem; color:var(--ink-soft)}
@@ -1874,7 +1876,7 @@ footer a{color:var(--ink); font-weight:700}
         <h4 data-i="dlTitle"></h4>
         <div class="dl-list" id="dlList"></div>
         <h4 data-i="reqTitle"></h4>
-        <p class="req" id="fontReq"></p>
+        <div class="req-box"><p class="req" id="fontReq"></p></div>
         <span id="reportHome"><a class="report" id="reportLink" data-i="report"></a></span>
         <details>
           <summary data-i="logTitle"></summary>
