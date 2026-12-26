@@ -1314,6 +1314,8 @@ const tm = d => d ? d.toLocaleString("zh-TW", { month:"numeric", day:"numeric", 
 $("plGame").innerHTML = `<option value="">全部遊戲</option>` + Object.keys(GN).map(k => `<option value="${k}">${esc(GN[k])}</option>`).join("") + `<option value="tw_">台灣生存日記（全部場景）</option>`;
 /* ---- 我的裝置（不計入統計）----
    清單存在這個瀏覽器的 localStorage「ben-my-devices」，華語老師分享區後台和台灣生存日記後台同網域、共用同一份。
+   2026-12-26 起另外備份在雲端 memorma-24dab 的 admin_prefs/devices（只有管理員讀寫）：以管理員登入 memorma 後，手機、電腦、各後台都讀同一份。
+   規則：清單一改就先存本機並標記「還沒上傳」；管理員登入時，沒有待上傳的改動 → 以雲端為準；有 → 兩邊合併後上傳。
    u＝遊玩紀錄的裝置代碼（匿名登入，app 名稱 hgplays，跟遊戲裡的一樣）；c＝台灣生存日記的玩家代碼。
    兩個檔案（share-zone 的 stats.html、taiwan-life 的 admin/index.html）有同一段，改的時候一起改。 */
 const MyDev = (() => {
@@ -1321,7 +1323,30 @@ const MyDev = (() => {
   const CFG = { apiKey: "AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60", authDomain: "memorma-24dab.firebaseapp.com", projectId: "memorma-24dab", appId: "1:806709458465:web:f0d12acb2f911f2f165560" };
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const load = () => { const x = read(KEY, {}); return { u: x.u || {}, c: x.c || {} }; };
-  const save = x => { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) { alert("這個瀏覽器不能儲存（無痕模式？）"); } };
+  const DIRTY = "ben-my-devices-dirty";   // 本機有還沒上傳到雲端的改動
+  let cc = null;                          // memorma 的連線（getC 取得後 bind）
+  const cloudOn = () => !!(cc && cc.user && cc.user.email === ADMIN);
+  const dref = () => cc.F.doc(cc.db, "admin_prefs", "devices");
+  const same = (a, b) => JSON.stringify([a.u, a.c]) === JSON.stringify([b.u, b.c]);
+  async function push() {   // 本機清單整份上傳；成功才清掉「待上傳」標記
+    if (!cloudOn()) return false;
+    try { const x = load(); await cc.F.setDoc(dref(), { u: x.u, c: x.c, at: cc.F.serverTimestamp() }); localStorage.removeItem(DIRTY); return true; }
+    catch (e) { console.warn("我的裝置：上傳雲端失敗", e); return false; }
+  }
+  const save = x => { try { localStorage.setItem(KEY, JSON.stringify(x)); localStorage.setItem(DIRTY, "1"); } catch (e) { alert("這個瀏覽器不能儲存（無痕模式？）"); } push(); };
+  async function sync() {   // 管理員登入後：回傳本機清單有沒有被雲端改掉
+    if (!cloudOn()) return false;
+    try {
+      const snap = await cc.F.getDoc(dref()), local = load(), dirty = localStorage.getItem(DIRTY) === "1";
+      if (!snap.exists()) { if (Object.keys(local.u).length + Object.keys(local.c).length) await push(); return false; }
+      const d = snap.data(), cloud = { u: d.u || {}, c: d.c || {} };
+      const next = dirty ? { u: { ...cloud.u, ...local.u }, c: { ...cloud.c, ...local.c } } : cloud;
+      const changed = !same(next, local);
+      if (changed) localStorage.setItem(KEY, JSON.stringify(next));
+      if (dirty) { if (!same(next, cloud)) await push(); else localStorage.removeItem(DIRTY); }
+      return changed;
+    } catch (e) { console.warn("我的裝置：讀雲端失敗", e); return false; }
+  }
   const excluding = () => { try { return localStorage.getItem(SHOW) !== "1"; } catch (e) { return true; } };
   const setExcluding = on => { try { on ? localStorage.removeItem(SHOW) : localStorage.setItem(SHOW, "1"); } catch (e) {} };
   async function thisUid() {   // 這個瀏覽器玩遊戲時用的裝置代碼；還沒玩過就先建立，之後遊戲會沿用
@@ -1368,7 +1393,7 @@ const MyDev = (() => {
         ${text ? `<textarea readonly rows="2" style="width:100%;font-size:12px">${h(text)}</textarea>` : ""}
         ${msg ? `<p style="margin:6px 0;font-weight:700">${h(msg)}</p>` : ""}
         ${rows.length ? `<ul style="margin:6px 0;padding-left:18px">${rows.map(([t, k, v, show]) => `<li style="margin:4px 0">${h(show)}${v ? "（" + h(v) + "）" : ""} ${b("rm", "移除", ` data-t="${t}" data-k="${h(k)}"`)}</li>`).join("")}</ul>` : `<p style="margin:6px 0">清單是空的。</p>`}
-        <p style="margin:6px 0;font-size:12px;opacity:.75">電腦：用平常玩遊戲的瀏覽器按「這是我的裝置」。手機：用平常玩遊戲的瀏覽器開這一頁，按「複製這台的代碼」，傳到電腦貼上。清過瀏覽器資料或換瀏覽器後要重新加入。排行榜和老師中心成績不受影響。</p></details>`;
+        <p style="margin:6px 0;font-size:12px;opacity:.75">電腦：用平常玩遊戲的瀏覽器按「這是我的裝置」。手機：用平常玩遊戲的瀏覽器開這一頁，按「複製這台的代碼」，傳到電腦貼上。以管理員登入這一頁（遊玩紀錄）後，清單會自動和雲端同步，手機、電腦、換瀏覽器都看得到同一份；沒登入時只存在這個瀏覽器，登入後才會上傳。排行榜和老師中心成績不受影響。</p></details>`;
       const q = s => el.querySelector(`[data-md="${s}"]`);
       el.querySelector("details").ontoggle = e => { open = e.target.open; };
       q("ex").onchange = e => { setExcluding(e.target.checked); draw(); changed(); };
@@ -1394,7 +1419,7 @@ const MyDev = (() => {
     draw();
     return draw;
   }
-  return { load, add, excluding, panel };
+  return { load, add, excluding, panel, sync, bind: c => { cc = c; } };
 })();
 const drawMine = MyDev.panel($("plMine"), () => { if (loaded) render(); });
 $("plMine").querySelector("details").open = true;   // 獨立分頁，預設展開
@@ -1411,8 +1436,9 @@ function readTotal(progress) {
 }
 async function getC() {
   if (C) return C;
-  C = await window.__bdConn("memorma");
-  C.A.onAuthStateChanged(C.auth, () => { renderAuth(); if (isAdmin() && !loaded && $("plBox") && document.querySelector('[data-pane="plays"].on')) load(); });
+  C = await window.__bdConn("memorma"); MyDev.bind(C);
+  const pullMine = () => MyDev.sync().then(ch => { if (ch) { drawMine(); if (loaded) render(); } });
+  C.A.onAuthStateChanged(C.auth, () => { pullMine(); renderAuth(); if (isAdmin() && !loaded && $("plBox") && document.querySelector('[data-pane="plays"].on')) load(); });
   return C;
 }
 const isAdmin = () => !!(C && C.user && C.user.email === ADMIN);
