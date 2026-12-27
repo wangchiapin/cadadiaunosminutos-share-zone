@@ -20,7 +20,7 @@ export const GAMES = {
   perrito: ["小狗找寶藏", "El perrito busca el tesoro"], fangwei: ["方位轉轉轉", "¡Gira y ubica!"], compara: ["比比看", "Compara y Adivina"],
   que_me_pongo_hoy: ["天氣與穿衣", "¿Qué me pongo hoy?"], hora: ["練習時間", "¿Qué hora es?"], rayo: ["天打雷劈", "¡Cuidado con el rayo!"],
   come_caracteres: ["吃字小籠包", "Come Caracteres"], dron: ["量詞空戰", "¡Dispara al clasificador!"], detective_de_tonos: ["聲調偵探", "Detective de tonos"],
-  pumpum: ["咚咚拼音", "¡Pum Pum Pinyin!"]
+  pumpum: ["咚咚拼音", "¡Pum Pum Pinyin!"], ordena_hanzi: ["漢字收納", "Ordena los hanzi"]
 };
 export const SCENES = {
   drinks: ["飲料店", "La tienda de bebidas"], reserva: ["打電話訂位", "Reserva por teléfono"], breakfast: ["早餐店", "El desayuno"],

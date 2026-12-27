@@ -1166,6 +1166,48 @@ const CONFIG = {
         tip: { zh: "遊戲要聽聲音，請打開音量。用藍牙耳機時聲音可能稍微慢一點，覺得對不準可以改用喇叭或有線耳機。",
                es: "El juego se juega con sonido: sube el volumen. Con auriculares Bluetooth puede haber un pequeño retraso; si notas desajuste, usa el altavoz o auriculares con cable." }
       }
+    },
+    {
+      id: "ordenahanzi",
+      cat: "vocab",                         // 分類：vocab 單字與漢字 / listen 聽力 / grammar 文法與句子 / life 生活情境
+      glyph: "字", color: "gold",
+      title: { zh: "漢字收納", es: "Ordena los hanzi" },
+      desc: {
+        zh: "房間裡堆滿了漢字！拿起一個字，放進對的箱子，練聲調或分辨意思。字有重量，會疊起來，抽走下面的，上面的就會垮下來。共 107 個常見單字、3 種難度。",
+        es: "¡La habitación está llena de hanzi! Toma uno y ponlo en su caja para practicar los tonos o el significado. Los caracteres pesan y se apilan: si sacas uno de abajo, los de arriba se caen. 107 caracteres comunes y 3 niveles."
+      },
+      tags: [{ zh: "聲調", es: "Tonos" }, { zh: "漢字", es: "Caracteres" }, { zh: "分類", es: "Clasificar" }],
+      url: "https://wangchiapin.github.io/ordena-los-hanzi/",
+      guide: {
+        learn: { zh: "107 個常見單字（一個字，不是詞）的聲調和意思，例如狗、飯、紅、手、山、門。",
+                 es: "Los tonos y el significado de 107 caracteres sueltos y comunes, como 狗, 飯, 紅, 手, 山 y 門." },
+        level: { zh: "入門到初級。初級的字比較少，高級的字多又疊在一起。",
+                 es: "Principiante. El nivel fácil tiene pocos caracteres; el difícil, muchos y amontonados." },
+        steps: [
+          { zh: "<b>選玩法</b>：「聲調」有一聲到四聲四個箱子；「意思分類」每局隨機出現 3 或 4 類，例如動物、食物、顏色、昆蟲、身體、大自然、物品。",
+            es: "<b>Elige el modo</b>: «Tonos» tiene cuatro cajas, del primer al cuarto tono; «Grupos al azar» saca 3 o 4 categorías en cada partida: animales, comida, colores, insectos, cuerpo, naturaleza o cosas." },
+          { zh: "<b>選難度</b>，再決定拿起字的時候要不要唸出來。不唸比較難。按「開始」。",
+            es: "<b>Elige el nivel</b> y si quieres oír el carácter al tomarlo (sin audio es más difícil). Pulsa «Empezar»." },
+          { zh: "<b>拿字放箱子</b>：點一個字，再點箱子；也可以直接拖過去。",
+            es: "<b>Toma y guarda</b>: toca un carácter y luego la caja, o arrástralo directamente." },
+          { zh: "<b>放錯了</b>：那個字會排到旁邊的格子，可以拿起來再放一次。5 格都滿了，遊戲就結束。",
+            es: "<b>Si fallas</b>, el carácter pasa a un espacio aparte y puedes volver a intentarlo. Si se llenan los 5 espacios, termina la partida." }
+        ],
+        features: [
+          { zh: "結束時會列出放錯的字，點一下可以再聽一次。沒有分數，也不計時。",
+            es: "Al final verás los caracteres que fallaste y puedes tocarlos para oírlos otra vez. No hay puntos ni tiempo." },
+          { zh: "介面可以選中文＋西文、中文＋英文或只有中文，繁體或簡體；可以顯示拼音、注音、兩種都要或都不要，語速有三種。",
+            es: "Interfaz en chino + español, chino + inglés o solo chino, en tradicional o simplificado; con pinyin, zhuyin, ambos o ninguno, y tres velocidades de voz." }
+        ],
+        teacher: [
+          { zh: "聲調模式拿起字時只顯示沒有聲調的拼音，可以請學生先說是第幾聲再放。",
+            es: "En el modo de tonos, al tomar un carácter solo se ve el pinyin sin tono: pide al alumno que diga el tono antes de guardarlo." },
+          { zh: "意思分類很適合當單字複習，可以請學生每放一個就用那個字造詞或說一句話。",
+            es: "El modo por significado sirve para repasar vocabulario: pide una palabra o una frase con cada carácter guardado." }
+        ],
+        tip: { zh: "想練聽力就把「拿起來就唸」打開；想考自己記不記得，就關掉。",
+               es: "Activa «Leer al tomar» para entrenar el oído; desactívalo para comprobar si recuerdas el tono." }
+      }
     }
   ],
 
@@ -2423,7 +2465,7 @@ const subActive = () => { const p = SUBST.plan; return !!p && ["month", "year", 
 
 /* ===== 卡片開關：統計頁勾掉的項目會顯示「維修中」（資料在 Firestore 的 portalStatus；讀不到就當作全部開啟）=====
    DEFAULT_OFF＝剛放上來、預設先關閉的卡片（在統計頁打開之後就照開關資料走）。stats.html 也有同一份清單，兩邊要一起改 */
-const DEFAULT_OFF = ["game-pumpum"];
+const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi"];
 var OFF = new Set(DEFAULT_OFF);
 const isOff = id => OFF.has(id);
 
