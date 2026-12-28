@@ -244,6 +244,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
     <button data-tab="reports" data-in="inbox">🚩 問題回報<span id="bbrCount"></span></button>
     <button data-tab="votes" data-in="inbox">🗳 讀音投票<span class="dot" id="voteDot" hidden></span></button>
     <button data-tab="switch" data-in="site">🔧 卡片開關</button>
+    <button data-tab="geo" data-in="site">🔒 限台灣</button>
     <button data-tab="popup" data-in="site">📢 彈跳公告</button>
     <button data-tab="mine" data-in="site">📵 我的裝置</button>
   </nav>
@@ -283,6 +284,13 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <h2>卡片開關（維修中）</h2>
   <p class="note">取消勾選＝該卡片在首頁顯示「🔧 維修中」並且無法使用；勾選＝正常使用（預設）。按下去馬上生效，訪客重新整理首頁就會看到。只擋首頁入口，直接知道遊戲網址的人還是能進去。要登入才能改。</p>
   <div class="box" id="swBox"><p class="msg">讀取中…</p></div>
+
+  </section>
+
+  <section class="tabpane" data-pane="geo">
+  <h2>限台灣</h2>
+  <p class="note">打勾＝台灣以外的人不能玩這個遊戲，會看到 🔒 和「私訊我」；沒打勾＝全世界都能玩（預設）。按下去馬上生效。付費期間的老師在老師管理中心建立的連結不受限，學生在國外也能玩。要登入才能改。</p>
+  <div class="box" id="geoBox"><p class="msg">讀取中…</p></div>
 
   </section>
 
@@ -354,7 +362,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 <script>
 /* ---- 分頁（網址 #sub 之類可直接開到某一頁；記住上次的分頁）---- */
 (function(){
-  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "dl", "popup", "mine"];
+  const TABS = ["stats", "feedback", "votes", "switch", "boards", "plays", "reports", "dl", "geo", "popup", "mine"];
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const last = {};   // 每一類上次看的分頁
@@ -703,6 +711,24 @@ try {
           ["字體下載", [["dl-wenkai", "文楷拼音字體"], ["dl-kai", "正楷拼音字體"], ["dl-zhuyin", "正楷注音字體"], ["dl-ppt0", "PowerPoint 簡易版"], ["dl-guide", "圖解安裝說明（PDF）"]]]
         ];
         const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi"];   // 預設先關閉的卡片（沒有開關資料時＝維修中）；index.html 也有同一份清單
+        /* 限台灣：portalStatus/geo-<遊戲代號> = {on:true|false}，沒有文件＝不限制。遊戲端要先接上 game-kit 的 parts/twonly.js 才能加進這份清單 */
+        const GEO = [["dragon", "墨龍飛天"]];
+        const geoBox = document.getElementById("geoBox");
+        let GEOON = new Set(), geoMsg = "";
+        function drawGeo(){
+          geoBox.innerHTML = (me ? "" : `<p class="msg">請先按上面的「用 Google 登入」才能修改開關。</p>`) +
+            GEO.map(([id, name]) => `<label class="sw-item${GEOON.has(id) ? " off" : ""}"><input type="checkbox" data-geo="${id}" ${GEOON.has(id) ? "checked" : ""} ${me && swLoaded ? "" : "disabled"}><span>${esc(name)}</span>${GEOON.has(id) ? "<em>🔒 只限台灣</em>" : ""}</label>`).join("") + (geoMsg ? `<p class="msg">${esc(geoMsg)}</p>` : "");
+        }
+        geoBox.addEventListener("change", async e => {
+          const cb = e.target.closest("input[data-geo]"); if (!cb) return;
+          const id = cb.dataset.geo, on = cb.checked, name = GEO.find(g => g[0] === id)[1]; cb.disabled = true;
+          try {
+            await setDocSw(doc(db, "portalStatus", "geo-" + id), { on });
+            if (on) GEOON.add(id); else GEOON.delete(id);
+            geoMsg = on ? `已限台灣：${name}` : `已取消限制：${name}`;
+          } catch (err) { geoMsg = `儲存失敗（${err.code || err.message}）：請確認已登入你的帳號。`; }
+          drawGeo();
+        });
         let SWOFF = new Set(DEFAULT_OFF), swLoaded = false, swMsg = "";
         function drawSw(){
           swBox.innerHTML = (me ? "" : `<p class="msg">請先按上面的「用 Google 登入」才能修改開關。</p>`) +
@@ -714,9 +740,10 @@ try {
         async function loadSw(){
           try {
             const snap = await getDocs(query(collection(db, "portalStatus")));
-            SWOFF = new Set(DEFAULT_OFF); snap.docs.forEach(d => d.data().off === true ? SWOFF.add(d.id) : SWOFF.delete(d.id)); swLoaded = true; swMsg = "";
-          } catch (err) { swMsg = err.code === "timeout" ? explain(err) : `讀不到開關資料（${err.code || err.message}）。請確認 Firestore 規則已更新（新增 portalStatus）。`; }
-          drawSw();
+            SWOFF = new Set(DEFAULT_OFF); snap.docs.forEach(d => d.data().off === true ? SWOFF.add(d.id) : SWOFF.delete(d.id)); swLoaded = true; swMsg = geoMsg = "";
+            GEOON = new Set(snap.docs.filter(d => d.id.startsWith("geo-") && d.data().on === true).map(d => d.id.slice(4)));
+          } catch (err) { swMsg = err.code === "timeout" ? explain(err) : `讀不到開關資料（${err.code || err.message}）。請確認 Firestore 規則已更新（新增 portalStatus）。`; geoMsg = swMsg; }
+          drawSw(); drawGeo();
         }
         swBox.addEventListener("change", async e => {
           const cb = e.target.closest("input[data-sw]"); if (!cb) return;
@@ -726,7 +753,7 @@ try {
             if (off) SWOFF.add(id); else SWOFF.delete(id);
             swMsg = `已${off ? "關閉（首頁顯示維修中）" : "開啟"}：${id}`;
           } catch (err) { swMsg = `儲存失敗（${err.code || err.message}）：請確認已登入你的帳號、規則已更新。`; }
-          drawSw();
+          drawSw(); drawGeo();
         });
 
         /* ---- 問題回報（學生在遊戲按「🚩 這題怪怪的」送出）：比比看存 bbk_reports，把／被／聲調偵探存 game_reports；只有你讀得到 ---- */
@@ -1061,7 +1088,7 @@ try {
         onAuthStateChanged(auth, user => {
           me = user || null;
           drawAcct(me);
-          drawSw();
+          drawSw(); drawGeo();
           if (user) loadPop(); else { POPS = null; popMsg = ""; drawPop(); }
           SEEN = null; Object.values(FRESH).forEach(m => m.clear());
           if (user) {
