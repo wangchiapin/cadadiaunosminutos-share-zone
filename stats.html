@@ -115,6 +115,8 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sw-item:first-of-type{border-top:0}
 .sw-item input{width:18px;height:18px;accent-color:var(--jade)}
 .sw-item.off span{color:var(--brick);font-weight:700}
+.geo-n{display:flex;align-items:center;gap:8px;padding:2px 4px 12px 32px;font-size:.9rem;color:var(--soft)}
+.geo-n input{width:84px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:center}
 .sw-item em{font-style:normal;font-size:.78rem;color:var(--brick);margin-left:auto}
 .lnk-btn{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--jade);color:#fff;font-weight:700;text-decoration:none;font-size:.92rem}
 .nav{position:sticky;top:0;z-index:20;background:var(--cream);padding:8px 0;margin:10px 0 0;border-bottom:2px solid var(--line)}
@@ -289,7 +291,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 
   <section class="tabpane" data-pane="geo">
   <h2>限台灣</h2>
-  <p class="note">打勾＝台灣以外的人不能玩這個遊戲，會看到 🔒 和「私訊我」；沒打勾＝全世界都能玩（預設）。按下去馬上生效。付費期間的老師在老師管理中心建立的連結不受限，學生在國外也能玩。要登入才能改。</p>
+  <p class="note">打勾＝台灣以外的人只能免費玩幾次，用完會看到 🔒 和「私訊我」（填 0＝國外完全不能玩）；沒打勾＝全世界都能無限玩（預設）。改了馬上生效。次數是每台裝置的總數：10 改成 20，玩滿 10 次的裝置可以再玩 10 次。付費期間的老師在老師管理中心建立的連結不受限，學生在國外也能玩。要登入才能改。</p>
   <div class="box" id="geoBox"><p class="msg">讀取中…</p></div>
 
   </section>
@@ -711,21 +713,26 @@ try {
           ["字體下載", [["dl-wenkai", "文楷拼音字體"], ["dl-kai", "正楷拼音字體"], ["dl-zhuyin", "正楷注音字體"], ["dl-ppt0", "PowerPoint 簡易版"], ["dl-guide", "圖解安裝說明（PDF）"]]]
         ];
         const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi"];   // 預設先關閉的卡片（沒有開關資料時＝維修中）；index.html 也有同一份清單
-        /* 限台灣：portalStatus/geo-<遊戲代號> = {on:true|false}，沒有文件＝不限制。遊戲端要先接上 game-kit 的 parts/twonly.js 才能加進這份清單 */
+        /* 限台灣：portalStatus/geo-<遊戲代號> = {on:true|false, free:國外免費次數}，沒有文件＝不限制，沒有 free＝3。遊戲端要先接上 game-kit 的 parts/twonly.js 才能加進這份清單 */
         const GEO = [["dragon", "墨龍飛天"]];
         const geoBox = document.getElementById("geoBox");
-        let GEOON = new Set(), geoMsg = "";
+        const GEO_FREE = 3;
+        let GEOON = new Set(), GEOFREE = {}, geoMsg = "";
         function drawGeo(){
           geoBox.innerHTML = (me ? "" : `<p class="msg">請先按上面的「用 Google 登入」才能修改開關。</p>`) +
-            GEO.map(([id, name]) => `<label class="sw-item${GEOON.has(id) ? " off" : ""}"><input type="checkbox" data-geo="${id}" ${GEOON.has(id) ? "checked" : ""} ${me && swLoaded ? "" : "disabled"}><span>${esc(name)}</span>${GEOON.has(id) ? "<em>🔒 只限台灣</em>" : ""}</label>`).join("") + (geoMsg ? `<p class="msg">${esc(geoMsg)}</p>` : "");
+            GEO.map(([id, name]) => `<label class="sw-item${GEOON.has(id) ? " off" : ""}"><input type="checkbox" data-geo="${id}" ${GEOON.has(id) ? "checked" : ""} ${me && swLoaded ? "" : "disabled"}><span>${esc(name)}</span>${GEOON.has(id) ? "<em>🔒 限台灣</em>" : ""}</label><label class="geo-n">國外免費次數 <input type="number" inputmode="numeric" min="0" max="999" step="1" data-geon="${id}" value="${GEOFREE[id] ?? GEO_FREE}" ${me && swLoaded ? "" : "disabled"}> 次</label>`).join("") + (geoMsg ? `<p class="msg">${esc(geoMsg)}</p>` : "");
         }
         geoBox.addEventListener("change", async e => {
-          const cb = e.target.closest("input[data-geo]"); if (!cb) return;
-          const id = cb.dataset.geo, on = cb.checked, name = GEO.find(g => g[0] === id)[1]; cb.disabled = true;
+          const cb = e.target.closest("input[data-geo],input[data-geon]"); if (!cb) return;
+          const id = cb.dataset.geo || cb.dataset.geon, isN = !!cb.dataset.geon, name = GEO.find(g => g[0] === id)[1];
+          const on = isN ? GEOON.has(id) : cb.checked, free = isN ? Number(cb.value) : GEOFREE[id] ?? GEO_FREE;
+          if (isN && (cb.value.trim() === "" || !Number.isInteger(free) || free < 0 || free > 999)) { geoMsg = "次數請填 0～999 的整數，剛才的沒有存。"; drawGeo(); return; }
+          cb.disabled = true;
           try {
-            await setDocSw(doc(db, "portalStatus", "geo-" + id), { on });
+            await setDocSw(doc(db, "portalStatus", "geo-" + id), { on, free });
             if (on) GEOON.add(id); else GEOON.delete(id);
-            geoMsg = on ? `已限台灣：${name}` : `已取消限制：${name}`;
+            GEOFREE[id] = free;
+            geoMsg = isN ? `已存：${name}，國外免費 ${free} 次${on ? "" : "（限台灣還沒打勾，目前不會限制）"}` : on ? `已限台灣：${name}，國外免費 ${free} 次` : `已取消限制：${name}`;
           } catch (err) { geoMsg = `儲存失敗（${err.code || err.message}）：請確認已登入你的帳號。`; }
           drawGeo();
         });
@@ -742,6 +749,7 @@ try {
             const snap = await getDocs(query(collection(db, "portalStatus")));
             SWOFF = new Set(DEFAULT_OFF); snap.docs.forEach(d => d.data().off === true ? SWOFF.add(d.id) : SWOFF.delete(d.id)); swLoaded = true; swMsg = geoMsg = "";
             GEOON = new Set(snap.docs.filter(d => d.id.startsWith("geo-") && d.data().on === true).map(d => d.id.slice(4)));
+            GEOFREE = {}; snap.docs.forEach(d => { const f = d.data().free; if (d.id.startsWith("geo-") && Number.isInteger(f) && f >= 0) GEOFREE[d.id.slice(4)] = f; });
           } catch (err) { swMsg = err.code === "timeout" ? explain(err) : `讀不到開關資料（${err.code || err.message}）。請確認 Firestore 規則已更新（新增 portalStatus）。`; geoMsg = swMsg; }
           drawSw(); drawGeo();
         }
