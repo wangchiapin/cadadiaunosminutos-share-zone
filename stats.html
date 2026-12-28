@@ -117,6 +117,9 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sw-item.off span{color:var(--brick);font-weight:700}
 .geo-n{display:flex;align-items:center;gap:8px;padding:2px 4px 12px 32px;font-size:.9rem;color:var(--soft)}
 .geo-n input{width:84px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.geo-all{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 4px 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.geo-all input{width:84px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.geo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:24px}
 .sw-item em{font-style:normal;font-size:.78rem;color:var(--brick);margin-left:auto}
 .lnk-btn{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--jade);color:#fff;font-weight:700;text-decoration:none;font-size:.92rem}
 .nav{position:sticky;top:0;z-index:20;background:var(--cream);padding:8px 0;margin:10px 0 0;border-bottom:2px solid var(--line)}
@@ -291,7 +294,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 
   <section class="tabpane" data-pane="geo">
   <h2>限台灣</h2>
-  <p class="note">打勾＝台灣以外的人只能免費玩幾次，用完會看到 🔒 和「私訊我」（填 0＝國外完全不能玩）；沒打勾＝全世界都能無限玩（預設）。改了馬上生效。次數是每台裝置的總數：10 改成 20，玩滿 10 次的裝置可以再玩 10 次。付費期間的老師在老師管理中心建立的連結不受限，學生在國外也能玩。要登入才能改。</p>
+  <p class="note">打勾＝台灣以外的人只能免費玩幾次，用完會看到 🔒 和「私訊我」（填 0＝國外完全不能玩）；沒打勾＝全世界都能無限玩（預設）。改了馬上生效。次數是每台裝置的總數：10 改成 20，玩滿 10 次的裝置可以再玩 10 次。付費期間的老師在老師管理中心建立的連結不受限，學生在國外也能玩。「台灣生存日記」整套共用一個次數，不是每個場景各算。要登入才能改。</p>
   <div class="box" id="geoBox"><p class="msg">讀取中…</p></div>
 
   </section>
@@ -713,20 +716,41 @@ try {
           ["字體下載", [["dl-wenkai", "文楷拼音字體"], ["dl-kai", "正楷拼音字體"], ["dl-zhuyin", "正楷注音字體"], ["dl-ppt0", "PowerPoint 簡易版"], ["dl-guide", "圖解安裝說明（PDF）"]]]
         ];
         const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi"];   // 預設先關閉的卡片（沒有開關資料時＝維修中）；index.html 也有同一份清單
-        /* 限台灣：portalStatus/geo-<遊戲代號> = {on:true|false, free:國外免費次數}，沒有文件＝不限制，沒有 free＝3。遊戲端要先接上 game-kit 的 parts/twonly.js 才能加進這份清單 */
-        const GEO = [["dragon", "墨龍飛天"]];
+        /* 限台灣：portalStatus/geo-<遊戲代號> = {on:true|false, free:國外免費次數}，沒有文件＝不限制，沒有 free＝3。清單＝上面 SW 的全部小遊戲；遊戲端要貼載入 geo.js 的那一小段才有作用（見 README；墨龍飛天例外，用 game-kit 的 parts/twonly.js） */
+        const GEO = SW[0][1].map(([id, name]) => [id.slice(5), name]);
         const geoBox = document.getElementById("geoBox");
         const GEO_FREE = 3;
-        let GEOON = new Set(), GEOFREE = {}, geoMsg = "";
+        let GEOON = new Set(), GEOFREE = {}, geoMsg = "", geoAt = "", geoAllN = GEO_FREE;   // geoAt：訊息要顯示在哪個遊戲下面（空的＝最上面）
         function drawGeo(){
+          const dis = me && swLoaded ? "" : "disabled";
           geoBox.innerHTML = (me ? "" : `<p class="msg">請先按上面的「用 Google 登入」才能修改開關。</p>`) +
-            GEO.map(([id, name]) => `<label class="sw-item${GEOON.has(id) ? " off" : ""}"><input type="checkbox" data-geo="${id}" ${GEOON.has(id) ? "checked" : ""} ${me && swLoaded ? "" : "disabled"}><span>${esc(name)}</span>${GEOON.has(id) ? "<em>🔒 限台灣</em>" : ""}</label><label class="geo-n">國外免費次數 <input type="number" inputmode="numeric" min="0" max="999" step="1" data-geon="${id}" value="${GEOFREE[id] ?? GEO_FREE}" ${me && swLoaded ? "" : "disabled"}> 次</label>`).join("") + (geoMsg ? `<p class="msg">${esc(geoMsg)}</p>` : "");
+            `<div class="geo-all"><button type="button" class="ghost" data-geoall="on" ${dis}>全部限台灣</button><button type="button" class="ghost" data-geoall="off" ${dis}>全部取消</button><label>次數 <input type="number" inputmode="numeric" min="0" max="999" step="1" id="geoAllN" value="${esc(String(geoAllN))}" ${dis}></label><button type="button" class="ghost" data-geoall="free" ${dis}>次數套用到全部</button></div>` +
+            (geoMsg && !geoAt ? `<p class="msg" role="status">${esc(geoMsg)}</p>` : "") + `<div class="geo-list">` +
+            GEO.map(([id, name]) => `<div class="geo-row"><label class="sw-item${GEOON.has(id) ? " off" : ""}"><input type="checkbox" data-geo="${id}" ${GEOON.has(id) ? "checked" : ""} ${dis}><span>${esc(name)}</span>${GEOON.has(id) ? "<em>🔒 限台灣</em>" : ""}</label><label class="geo-n">國外免費次數 <input type="number" inputmode="numeric" min="0" max="999" step="1" data-geon="${id}" value="${GEOFREE[id] ?? GEO_FREE}" ${dis}> 次</label>${geoMsg && geoAt === id ? `<p class="msg" role="status">${esc(geoMsg)}</p>` : ""}</div>`).join("") + `</div>`;
         }
+        const geoN = v => String(v).trim() !== "" && Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 999;
+        geoBox.addEventListener("input", e => { if (e.target.id === "geoAllN") geoAllN = e.target.value; });
+        geoBox.addEventListener("click", async e => {   // 一次改全部
+          const b = e.target.closest("button[data-geoall]"); if (!b) return;
+          const act = b.dataset.geoall; geoAt = "";
+          if (act === "free" && !geoN(geoAllN)) { geoMsg = "次數請填 0～999 的整數，剛才的沒有存。"; drawGeo(); return; }
+          geoBox.querySelectorAll("button,input").forEach(x => x.disabled = true);
+          const res = await Promise.allSettled(GEO.map(async ([id]) => {
+            const on = act === "free" ? GEOON.has(id) : act === "on", free = act === "free" ? Number(geoAllN) : GEOFREE[id] ?? GEO_FREE;
+            await setDocSw(doc(db, "portalStatus", "geo-" + id), { on, free });
+            if (on) GEOON.add(id); else GEOON.delete(id);
+            GEOFREE[id] = free;
+          }));
+          const bad = res.filter(r => r.status === "rejected");
+          geoMsg = bad.length ? `有 ${bad.length} 個遊戲沒存成功（${bad[0].reason.code || bad[0].reason.message}），請再按一次。`
+            : act === "on" ? `${GEO.length} 個遊戲都已限台灣` : act === "off" ? `${GEO.length} 個遊戲都已取消限制` : `${GEO.length} 個遊戲的國外免費次數都改成 ${Number(geoAllN)} 次`;
+          drawGeo();
+        });
         geoBox.addEventListener("change", async e => {
           const cb = e.target.closest("input[data-geo],input[data-geon]"); if (!cb) return;
-          const id = cb.dataset.geo || cb.dataset.geon, isN = !!cb.dataset.geon, name = GEO.find(g => g[0] === id)[1];
+          const id = cb.dataset.geo || cb.dataset.geon, isN = !!cb.dataset.geon, name = GEO.find(g => g[0] === id)[1]; geoAt = id;
           const on = isN ? GEOON.has(id) : cb.checked, free = isN ? Number(cb.value) : GEOFREE[id] ?? GEO_FREE;
-          if (isN && (cb.value.trim() === "" || !Number.isInteger(free) || free < 0 || free > 999)) { geoMsg = "次數請填 0～999 的整數，剛才的沒有存。"; drawGeo(); return; }
+          if (isN && !geoN(cb.value)) { geoMsg = "次數請填 0～999 的整數，剛才的沒有存。"; drawGeo(); return; }
           cb.disabled = true;
           try {
             await setDocSw(doc(db, "portalStatus", "geo-" + id), { on, free });
@@ -747,10 +771,10 @@ try {
         async function loadSw(){
           try {
             const snap = await getDocs(query(collection(db, "portalStatus")));
-            SWOFF = new Set(DEFAULT_OFF); snap.docs.forEach(d => d.data().off === true ? SWOFF.add(d.id) : SWOFF.delete(d.id)); swLoaded = true; swMsg = geoMsg = "";
+            SWOFF = new Set(DEFAULT_OFF); snap.docs.forEach(d => d.data().off === true ? SWOFF.add(d.id) : SWOFF.delete(d.id)); swLoaded = true; swMsg = geoMsg = geoAt = "";
             GEOON = new Set(snap.docs.filter(d => d.id.startsWith("geo-") && d.data().on === true).map(d => d.id.slice(4)));
             GEOFREE = {}; snap.docs.forEach(d => { const f = d.data().free; if (d.id.startsWith("geo-") && Number.isInteger(f) && f >= 0) GEOFREE[d.id.slice(4)] = f; });
-          } catch (err) { swMsg = err.code === "timeout" ? explain(err) : `讀不到開關資料（${err.code || err.message}）。請確認 Firestore 規則已更新（新增 portalStatus）。`; geoMsg = swMsg; }
+          } catch (err) { swMsg = err.code === "timeout" ? explain(err) : `讀不到開關資料（${err.code || err.message}）。請確認 Firestore 規則已更新（新增 portalStatus）。`; geoMsg = swMsg; geoAt = ""; }
           drawSw(); drawGeo();
         }
         swBox.addEventListener("change", async e => {
