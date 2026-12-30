@@ -42,6 +42,12 @@ p.note{color:var(--soft);font-size:.88rem;margin:0 0 14px}
 .tile span{font-size:.78rem;color:var(--soft)}
 .tile.j{background:var(--jade);border-color:var(--jade);color:#fff}
 .tile.j small,.tile.j span{color:#d7ebe3}
+.dl-more{font-size:inherit;padding:0 8px;min-width:2.4em;background:var(--fill);color:var(--ink);border:1px solid var(--line);text-decoration:underline}
+#dlDm{width:min(360px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+#dlDm::backdrop{background:rgba(0,0,0,.45)}
+#dlDm td:first-child{white-space:normal}
+#dlDm h3{margin:0 0 8px;font-size:1.05rem}
+#dlClose{display:block;margin:14px 0 0 auto}
 .box{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 14px;overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{padding:7px 6px;text-align:right;white-space:nowrap}
@@ -278,6 +284,11 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
 
   <h2>最近 30 天</h2>
   <div class="box" id="days"><p class="msg">讀取中…</p></div>
+  <dialog id="dlDm" aria-labelledby="dlTitle">
+    <h3 id="dlTitle"></h3>
+    <div id="dlBody"></div>
+    <button type="button" id="dlClose">關閉</button>
+  </dialog>
 
   <h2>各項點擊（總計）</h2>
   <div class="box" id="clicks"><p class="msg">讀取中…</p></div>
@@ -1187,8 +1198,24 @@ try {
     const rows = Object.keys(byDay).map(day => ({ day, ...byDay[day] })).sort((a,b) => b.day.localeCompare(a.day));
     days.innerHTML = rows.length
       ? `<table><tr><th>日期</th><th>訪客</th><th>瀏覽</th><th>遊戲</th><th>工具</th><th>下載</th><th>贊助資訊<wbr>查詢</th></tr>` +
-        rows.map(r => `<tr><td>${r.day}</td><td>${n(r.visitors)}</td><td>${n(r.views)}</td><td>${n(sumPrefix(r,"game"))}</td><td>${n(sumPrefix(r,"tool") + sumPrefix(r,"toolview") + sumPrefix(r,"toolcopy"))}</td><td>${n(dlSum(r))}</td><td>${n(sumPrefix(r,"support"))}</td></tr>`).join("") + `</table>`
+        rows.map(r => `<tr><td>${r.day}</td><td>${n(r.visitors)}</td><td>${n(r.views)}</td><td>${n(sumPrefix(r,"game"))}</td><td>${n(sumPrefix(r,"tool") + sumPrefix(r,"toolview") + sumPrefix(r,"toolcopy"))}</td><td>${dlSum(r) ? `<button type="button" class="dl-more" data-day="${r.day}" aria-label="${r.day} 下載明細">${n(dlSum(r))}</button>` : "0"}</td><td>${n(sumPrefix(r,"support"))}</td></tr>`).join("") + `</table>`
       : `<p class="msg">最近 30 天還沒有資料。</p>`;
+
+    /* 下載明細：點「下載」欄的數字，列出那天各檔案的次數 */
+    const dlDm = document.getElementById("dlDm");
+    document.getElementById("dlClose").onclick = () => dlDm.close();
+    dlDm.addEventListener("click", e => { if (e.target === dlDm) dlDm.close(); });
+    days.addEventListener("click", e => {
+      const b = e.target.closest(".dl-more");
+      if (!b) return;
+      const day = b.dataset.day, r = byDay[day];
+      const name = id => String(CK_NAME.download[id] || id).replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+      const counts = Object.keys(r).filter(k => k.startsWith("download_") && !(k in BUY) && r[k])
+        .map(k => [name(k.slice(9)), r[k]]).sort((x, y) => y[1] - x[1]);
+      document.getElementById("dlTitle").textContent = `${day} 下載明細`;
+      document.getElementById("dlBody").innerHTML = `<table>${counts.map(x => `<tr><td>${x[0]}</td><td>${n(x[1])} 次</td></tr>`).join("")}</table>`;
+      dlDm.showModal();
+    });
 
     const NAMES = { game: "遊戲", download: "下載", support: "贊助資訊查詢", tool: "工具開啟", toolview: "工具說明", toolcopy: "工具複製網址", gameview: "遊戲詳細說明", gamecopy: "遊戲複製網址" };
     // 四張卡片：遊戲（左欄）；下載、贊助資訊查詢、工具（右欄）。遊戲／工具把「看說明、複製網址」等一起算進去
