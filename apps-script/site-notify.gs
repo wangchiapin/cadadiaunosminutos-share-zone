@@ -104,16 +104,17 @@ const BATCH = 100;   // 一次最多讀幾筆，超過的下一次接著寄
 
 function setupCenterNotify() {
   ScriptApp.getProjectTriggers().forEach(t => {
-    if (t.getHandlerFunction() === "checkCenter") ScriptApp.deleteTrigger(t);
+    if (["checkCenter", "checkMail"].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
   });
   const props = PropertiesService.getScriptProperties();
   const now = new Date().toISOString();
-  ["site_members", "center_feedback"].forEach(c => {
+  ["site_members", "center_feedback", "board_posts"].forEach(c => {
     queryNew_(c, now);                                  // 先試讀，權限有問題會在這裡直接報錯
     if (!props.getProperty("last_" + c)) props.setProperty("last_" + c, now);   // 以前的資料不寄
   });
   ScriptApp.newTrigger("checkCenter").timeBased().everyHours(3).create();
-  MailApp.sendEmail(ADMIN_MAIL, "【華師工具箱】通知已啟用", "之後每 3 小時檢查一次，有新會員或新回饋才會寄信。");
+  ScriptApp.newTrigger("checkMail").timeBased().everyMinutes(5).create();
+  MailApp.sendEmail(ADMIN_MAIL, "【華師工具箱】通知已啟用", "之後每 3 小時檢查一次，有新會員、新回饋或新留言才會寄信。後台「寄信」排的信，每 5 分鐘寄一次。");
 }
 
 function checkCenter() {
@@ -121,10 +122,12 @@ function checkCenter() {
   const since = c => props.getProperty("last_" + c) || new Date().toISOString();
   const members = queryNew_("site_members", since("site_members"));
   const feedback = queryNew_("center_feedback", since("center_feedback"));
+  const posts = queryNew_("board_posts", since("board_posts"));
+  const newPosts = posts.filter(p => p.admin !== true);
   const newMembers = members.filter(m => m.email !== ADMIN_MAIL);
   const newFeedback = feedback.filter(f => f.email !== ADMIN_MAIL);
 
-  if (newMembers.length || newFeedback.length) {
+  if (newMembers.length || newFeedback.length || newPosts.length) {
     const lines = [];
     if (newMembers.length) {
       lines.push("■ 第一次用信箱登入（" + newMembers.length + "）");
@@ -135,13 +138,81 @@ function checkCenter() {
       lines.push("■ 華師工具箱的意見回饋（" + newFeedback.length + "）");
       newFeedback.forEach(f => lines.push("・" + tw_(f.createdAt) + "　" + (f.email || "") + "　〔" + (f.type || "") + "〕", String(f.message || ""), ""));
     }
+    if (newPosts.length) {
+      lines.push("■ 留言板的新留言（" + newPosts.length + "）");
+      newPosts.forEach(p => lines.push("・" + tw_(p.createdAt) + "　" + (p.name || ""), String(p.message || ""), ""));
+      lines.push("→ 到留言板回覆：" + CENTER_URL.replace("#/admin", "#/board"), "");
+    }
     lines.push("→ 到管理後台看：" + CENTER_URL);
     MailApp.sendEmail(ADMIN_MAIL,
-      "【華師工具箱】新會員 " + newMembers.length + "、回饋 " + newFeedback.length, lines.join("\n"));
+      "【華師工具箱】新會員 " + newMembers.length + "、回饋 " + newFeedback.length + "、留言 " + newPosts.length, lines.join("\n"));
   }
   // 寄出成功後才往後移，寄信失敗的話下一次會再寄
   if (members.length) props.setProperty("last_site_members", members[members.length - 1].createdAt);
   if (feedback.length) props.setProperty("last_center_feedback", feedback[feedback.length - 1].createdAt);
+  if (posts.length) props.setProperty("last_board_posts", posts[posts.length - 1].createdAt);
+}
+
+/* =====================================================================
+ * 寄信：華師工具箱「管理後台 → 寄信」排進 mail_queue，這裡每 5 分鐘一人寄一封。
+ * 啟用：貼上最新程式 → 存檔 → 再執行一次 setupCenterNotify（上面通知和寄信一起設好）。
+ * ===================================================================== */
+const MAIL_KEEP = 5;   // 每天留幾封額度給通知信
+const FS_DOCS = "https://firestore.googleapis.com/v1/projects/" + FS_PROJECT + "/databases/(default)/documents";
+
+function checkMail() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;   // 上一輪還在寄
+  try {
+    const res = fs_("post", FS_DOCS + ":runQuery", { structuredQuery: {
+      from: [{ collectionId: "mail_queue" }],
+      where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "pending" } } },
+      limit: 20
+    } });
+    const strs = v => ((v && v.arrayValue && v.arrayValue.values) || []).map(x => x.stringValue);
+    res.filter(r => r.document).map(r => r.document)
+      .sort((a, b) => a.fields.createdAt.timestampValue < b.fields.createdAt.timestampValue ? -1 : 1)
+      .forEach(doc => {
+        const f = doc.fields, to = strs(f.to), failed = strs(f.failed);
+        let sent = Number((f.sent && f.sent.integerValue) || 0);
+        const arr = a => ({ arrayValue: { values: a.map(x => ({ stringValue: x })) } });
+        // 紀錄被刪掉（取消寄送）時這裡會失敗並停止
+        const save = () => {
+          const mask = ["to", "sent", "failed", "status"].map(k => "updateMask.fieldPaths=" + k).join("&");
+          fs_("patch", "https://firestore.googleapis.com/v1/" + doc.name + "?" + mask + "&currentDocument.exists=true", { fields: {
+            to: arr(to), failed: arr(failed), sent: { integerValue: String(sent) },
+            status: { stringValue: to.length ? "pending" : sent ? "sent" : "error" }
+          } });
+        };
+        if (!to.length) save();
+        while (to.length && MailApp.getRemainingDailyQuota() > MAIL_KEEP) {
+          const email = to.shift();
+          save();   // 先從名單拿掉再寄：中途出錯最多漏寄一人，不會重複寄
+          try {
+            MailApp.sendEmail({ to: email, subject: f.subject.stringValue, body: f.body.stringValue, name: "Ben・華師工具箱" });
+            sent++;
+          } catch (err) { console.error(email + " " + err); failed.push(email); }
+          save();
+        }
+      });
+    // 後台「寄信」顯示的今天剩餘人數
+    fs_("patch", FS_DOCS + "/mail_status/quota", { fields: {
+      left: { integerValue: String(Math.max(0, MailApp.getRemainingDailyQuota() - MAIL_KEEP)) },
+      at: { timestampValue: new Date().toISOString() }
+    } });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function fs_(method, url, body) {
+  const res = UrlFetchApp.fetch(url, {
+    method: method, contentType: "application/json", muteHttpExceptions: true,
+    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken(), "x-goog-user-project": FS_PROJECT },
+    payload: JSON.stringify(body)
+  });
+  if (res.getResponseCode() !== 200) throw new Error("Firestore 失敗（" + res.getResponseCode() + "）：" + res.getContentText().slice(0, 500));
+  return JSON.parse(res.getContentText());
 }
 
 /** 讀某個集合裡 createdAt 比 since 新的資料（舊到新） */
@@ -162,7 +233,7 @@ function queryNew_(collection, since) {
   return JSON.parse(res.getContentText()).filter(r => r.document).map(r => {
     const o = {};
     const f = r.document.fields || {};
-    Object.keys(f).forEach(k => { o[k] = f[k].stringValue !== undefined ? f[k].stringValue : f[k].timestampValue; });
+    Object.keys(f).forEach(k => { o[k] = f[k].stringValue !== undefined ? f[k].stringValue : f[k].booleanValue !== undefined ? f[k].booleanValue : f[k].timestampValue; });
     return o;
   });
 }
