@@ -48,14 +48,14 @@ Para profesores de chino 👩‍🏫👨‍🏫
 
 Un juego para practicar «izquierda / derecha / recto / cruzar la calle / enfrente / al lado». Antes de jugar, haz que los alumnos practiquen con el cuerpo «gira a la izquierda / a la derecha». Puedes enviar un enlace que salte la pantalla inicial, por ejemplo: …/Me-he-perdido/?name=Ana&script=tw&lang=es.
 
-💡 No hay Centro del profesor ni suscripción: se abre y se juega.
+💡 No hay Kit del profe ni suscripción: se abre y se juega.
 🔗 Link en la bio
 
 給華語老師 👩‍🏫👨‍🏫
 
 問路、指路的詞彙和句型。玩之前可以先在教室讓學生用身體練「向左轉、向右轉」。傳給學生的連結可以加參數直接跳過開始畫面，例如 `?name=Ana&script=tw&lang=es`（script 填 tw 或 cn，lang 填 es 或 en）。
 
-💡 沒有老師管理中心，也不用訂閱，直接開啟就能玩。
+💡 沒有華師工具箱，也不用訂閱，直接開啟就能玩。
 🔗 連結在簡介
 
 ## 拍之前／發之前確認

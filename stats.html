@@ -323,7 +323,7 @@ select{font:inherit;color:var(--ink);padding:6px 10px;border:2px solid var(--lin
   <section class="tabpane" data-pane="geo">
   <h2>限台灣</h2>
   <p class="note">打開開關＝台灣以外的人只能免費玩幾次，用完會看到 🔒 和「私訊我」；填 0＝國外完全不能玩。改了馬上生效，要登入才能改。</p>
-  <details class="note"><summary>次數怎麼算、誰不受限</summary><p>次數是每台裝置的總數：10 改成 20，玩滿 10 次的裝置可以再玩 10 次。「台灣生存日記」整套共用一個次數，不是每個場景各算。付費期間的老師在老師管理中心建立的連結不受限，學生在國外也能玩。</p></details>
+  <details class="note"><summary>次數怎麼算、誰不受限</summary><p>次數是每台裝置的總數：10 改成 20，玩滿 10 次的裝置可以再玩 10 次。「台灣生存日記」整套共用一個次數，不是每個場景各算。付費期間的老師在華師工具箱建立的連結不受限，學生在國外也能玩。</p></details>
   <div class="box" id="geoBox"><p class="msg">讀取中…</p></div>
 
   </section>
@@ -741,7 +741,7 @@ try {
         const SW = [
           ["小遊戲", [["game-memorama", "翻牌記憶"], ["game-numeros", "數字聽力練習"], ["game-colores", "色數消消樂"], ["game-compara", "比比看"], ["game-taiwan-life", "台灣生存日記（taiwan-life）"], ["game-corre-hanzi", "跑吧！漢字"], ["game-armario", "收納小達人"], ["game-compras", "幫媽媽買東西"], ["game-perrito", "小狗找寶藏"], ["game-jigsaw", "文字拼圖"], ["game-dragon", "墨龍飛天"], ["game-topo", "打地鼠學中文"], ["game-ba", "把"], ["game-bei", "被"], ["game-agarrar", "我要放哪裡？"], ["game-perdido", "問路小達人"], ["game-hora", "練習時間"], ["game-rayo", "天打雷劈"], ["game-come", "吃字小籠包"], ["game-dron", "量詞空戰"], ["game-tonos", "聲調偵探"], ["game-fangwei", "方位轉轉轉"], ["game-pumpum", "咚咚拼音"], ["game-ordenahanzi", "漢字收納"], ["game-secreto", "終極密碼"]]],
           ["教學小工具", [["tool-pinyin", "漢字加拼音"], ["tool-lookup", "課堂速查"], ["tool-gram", "語法練習單"], ["tool-story", "造句小劇場"], ["tool-bubble", "泡泡字詞"]]],
-          ["入口區塊（整塊開關）", [["sub-site", "老師管理中心訂閱卡片（方案表、登入、訂閱申請）"], ["support-paypal", "贊助：PayPal"], ["support-bank", "贊助：銀行轉帳"]]],
+          ["入口區塊（整塊開關）", [["sub-site", "華師工具箱訂閱卡片（方案表、登入、訂閱申請）"], ["support-paypal", "贊助：PayPal"], ["support-bank", "贊助：銀行轉帳"]]],
           ["字體下載", [["dl-wenkai", "文楷拼音字體"], ["dl-kai", "正楷拼音字體"], ["dl-zhuyin", "正楷注音字體"], ["dl-ppt0", "PowerPoint 簡易版"], ["dl-guide", "圖解安裝說明（PDF）"]]]
         ];
         const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi", "game-secreto"];   // 預設先關閉的卡片（沒有開關資料時＝維修中）；index.html 也有同一份清單
@@ -1499,7 +1499,7 @@ const MyDev = (() => {
         ${text ? `<textarea readonly rows="2" style="width:100%;font-size:12px">${h(text)}</textarea>` : ""}
         ${msg ? `<p style="margin:6px 0;font-weight:700">${h(msg)}</p>` : ""}
         ${rows.length ? `<ul style="margin:6px 0;padding-left:18px">${rows.map(([t, k, v, show]) => `<li style="margin:4px 0">${h(show)}${v ? "（" + h(v) + "）" : ""} ${b("rm", "移除", ` data-t="${t}" data-k="${h(k)}"`)}</li>`).join("")}</ul>` : `<p style="margin:6px 0">清單是空的。</p>`}
-        <p style="margin:6px 0;font-size:12px;opacity:.75">電腦：用平常玩遊戲的瀏覽器按「這是我的裝置」。手機：用平常玩遊戲的瀏覽器開這一頁，按「複製這台的代碼」，傳到電腦貼上。以管理員登入這一頁（遊玩紀錄）後，清單會自動和雲端同步，手機、電腦、換瀏覽器都看得到同一份；沒登入時只存在這個瀏覽器，登入後才會上傳。排行榜和老師中心成績不受影響。</p></details>`;
+        <p style="margin:6px 0;font-size:12px;opacity:.75">電腦：用平常玩遊戲的瀏覽器按「這是我的裝置」。手機：用平常玩遊戲的瀏覽器開這一頁，按「複製這台的代碼」，傳到電腦貼上。以管理員登入這一頁（遊玩紀錄）後，清單會自動和雲端同步，手機、電腦、換瀏覽器都看得到同一份；沒登入時只存在這個瀏覽器，登入後才會上傳。排行榜和華師工具箱成績不受影響。</p></details>`;
       const q = s => el.querySelector(`[data-md="${s}"]`);
       el.querySelector("details").ontoggle = e => { open = e.target.open; };
       q("ex").onchange = e => { setExcluding(e.target.checked); draw(); changed(); };
@@ -1597,7 +1597,7 @@ function fitPl() {   // 寬螢幕（1600px 以上）：三欄高度剛好填滿�
   c.style.height = Math.max(460, window.innerHeight - top - 14) + "px";
 }
 window.__fitPl = fitPl; window.addEventListener("resize", fitPl);
-const notTool = x => !String(x.game).startsWith("tool_");   // 小工具的紀錄在老師管理中心的管理後台看
+const notTool = x => !String(x.game).startsWith("tool_");   // 小工具的紀錄在華師工具箱的管理後台看
 const gameMatch = (id, f) => !f || (f === "tw_" ? String(id).startsWith("tw_") : id === f);
 function render() {
   const gf = $("plGame").value, sf = total ? "" : $("plStatus").value, who = total ? "" : $("plWho").value.trim().toLowerCase();

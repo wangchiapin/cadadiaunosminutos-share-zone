@@ -47,13 +47,13 @@ Lee la oración (比, 比較, 一樣, 沒有那麼…) y elige a la persona corr
 
 Para profesores de chino 👩‍🏫👨‍🏫
 
-Práctica de comparativos (比 / 沒有……那麼 / 更 / 還 / 最) con imágenes. En el Centro del profesor puedes elegir el nivel, las características que se comparan y los tipos de ejercicio (3–30 preguntas) y enviar el enlace a tus alumnos. Con la suscripción puedes crear clases, ver los patrones que más fallan e imprimir hojas de ejercicios con respuestas.
+Práctica de comparativos (比 / 沒有……那麼 / 更 / 還 / 最) con imágenes. En el Kit del profe puedes elegir el nivel, las características que se comparan y los tipos de ejercicio (3–30 preguntas) y enviar el enlace a tus alumnos. Con la suscripción puedes crear clases, ver los patrones que más fallan e imprimir hojas de ejercicios con respuestas.
 
 🔗 Link en la bio
 
 給華語老師 👩‍🏫👨‍🏫
 
-比較句的圖片練習。在「老師管理中心」可以指定關卡、要比的特徵和題型，題數 3–30 題，做成練習連結傳給學生。訂閱後可以建立班級、看學生常錯的句型，並產生可列印的學習單（附答案頁）。
+比較句的圖片練習。在「華師工具箱」可以指定關卡、要比的特徵和題型，題數 3–30 題，做成練習連結傳給學生。訂閱後可以建立班級、看學生常錯的句型，並產生可列印的學習單（附答案頁）。
 
 🔗 連結在簡介
 

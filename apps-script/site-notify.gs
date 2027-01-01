@@ -71,7 +71,7 @@ function doPost(e) {
       "備註：" + (info.note || "（無）"),
       "截圖：" + (attachments.length ? "已附在這封信" + (driveLink ? "，也存到雲端：" + driveLink : "") : "（沒有附）"),
       "",
-      "→ 核對收款後，到老師管理中心 → 管理後台 → 訂閱申請 → 「確認收款並開通」。\nhttps://wangchiapin.github.io/profesor/"
+      "→ 核對收款後，到華師工具箱 → 管理後台 → 訂閱申請 → 「確認收款並開通」。\nhttps://wangchiapin.github.io/profesor/"
     ].join("\n");
 
     MailApp.sendEmail({
@@ -88,7 +88,7 @@ function doPost(e) {
 }
 
 /* =====================================================================
- * 每 3 小時檢查：第一次用信箱登入的新會員、老師管理中心的新回饋，有新的才寄一封彙整信。
+ * 每 3 小時檢查：第一次用信箱登入的新會員、華師工具箱的新回饋，有新的才寄一封彙整信。
  * （上面的訂閱申請仍然是一送出就寄。）
  *
  * 啟用步驟（只做一次）：
@@ -113,7 +113,7 @@ function setupCenterNotify() {
     if (!props.getProperty("last_" + c)) props.setProperty("last_" + c, now);   // 以前的資料不寄
   });
   ScriptApp.newTrigger("checkCenter").timeBased().everyHours(3).create();
-  MailApp.sendEmail(ADMIN_MAIL, "【老師管理中心】通知已啟用", "之後每 3 小時檢查一次，有新會員或新回饋才會寄信。");
+  MailApp.sendEmail(ADMIN_MAIL, "【華師工具箱】通知已啟用", "之後每 3 小時檢查一次，有新會員或新回饋才會寄信。");
 }
 
 function checkCenter() {
@@ -132,12 +132,12 @@ function checkCenter() {
       lines.push("");
     }
     if (newFeedback.length) {
-      lines.push("■ 老師管理中心的意見回饋（" + newFeedback.length + "）");
+      lines.push("■ 華師工具箱的意見回饋（" + newFeedback.length + "）");
       newFeedback.forEach(f => lines.push("・" + tw_(f.createdAt) + "　" + (f.email || "") + "　〔" + (f.type || "") + "〕", String(f.message || ""), ""));
     }
     lines.push("→ 到管理後台看：" + CENTER_URL);
     MailApp.sendEmail(ADMIN_MAIL,
-      "【老師管理中心】新會員 " + newMembers.length + "、回饋 " + newFeedback.length, lines.join("\n"));
+      "【華師工具箱】新會員 " + newMembers.length + "、回饋 " + newFeedback.length, lines.join("\n"));
   }
   // 寄出成功後才往後移，寄信失敗的話下一次會再寄
   if (members.length) props.setProperty("last_site_members", members[members.length - 1].createdAt);

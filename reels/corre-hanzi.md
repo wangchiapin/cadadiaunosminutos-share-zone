@@ -47,13 +47,13 @@ Corres por la pista y comes las palabras en el orden correcto para completar la 
 
 Para profesores de chino 👩‍🏫👨‍🏫
 
-Un juego para practicar el orden de las palabras y la comprensión auditiva. En el Centro del profesor puedes crear tu propio banco de oraciones (hasta 20 caracteres por frase; 1 gratis, 5 con suscripción), elegir la velocidad, los caracteres y si quieres el nivel jefe. Con la suscripción puedes crear clases y ver el puntaje máximo y las partidas de cada alumno.
+Un juego para practicar el orden de las palabras y la comprensión auditiva. En el Kit del profe puedes crear tu propio banco de oraciones (hasta 20 caracteres por frase; 1 gratis, 5 con suscripción), elegir la velocidad, los caracteres y si quieres el nivel jefe. Con la suscripción puedes crear clases y ver el puntaje máximo y las partidas de cada alumno.
 
 🔗 Link en la bio
 
 給華語老師 👩‍🏫👨‍🏫
 
-詞序和聽力的遊戲。在「老師管理中心」可以建立自己的句庫（每句最多 20 字；免費 1 個、訂閱 5 個），設定速度、字體、要不要魔王關。訂閱後可以建立班級，學生的最高分和遊玩次數會自動回傳，也可以開放班級排行。
+詞序和聽力的遊戲。在「華師工具箱」可以建立自己的句庫（每句最多 20 字；免費 1 個、訂閱 5 個），設定速度、字體、要不要魔王關。訂閱後可以建立班級，學生的最高分和遊玩次數會自動回傳，也可以開放班級排行。
 
 🔗 連結在簡介
 

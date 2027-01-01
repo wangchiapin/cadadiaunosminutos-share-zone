@@ -49,14 +49,14 @@ Para profesores de chino 👩‍🏫👨‍🏫
 
 Practica de clasificadores, dinero taiwanés y cálculo de cambio en una situación real de compras. Antes de jugar, repasen juntos la tarjeta de clasificadores y luego pide a los alumnos que compren hablando.
 
-💡 No hay Centro del profesor ni suscripción: se abre y se juega.
+💡 No hay Kit del profe ni suscripción: se abre y se juega.
 🔗 Link en la bio
 
 給華語老師 👩‍🏫👨‍🏫
 
 量詞、新台幣和算找錢的情境練習。上課可以先看量詞小卡複習，再請學生用說的買東西。
 
-💡 沒有老師管理中心，也不用訂閱，直接開啟就能玩。
+💡 沒有華師工具箱，也不用訂閱，直接開啟就能玩。
 🔗 連結在簡介
 
 ## 拍之前／發之前確認

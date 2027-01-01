@@ -48,14 +48,14 @@ Para profesores de chino 👩‍🏫👨‍🏫
 
 El nivel 3 es ideal para enseñar palabras de ubicación: practica primero en el aula con objetos reales («al lado», «delante», «detrás») y luego deja que los alumnos jueguen. El «modo escucha» sirve como mini examen de comprensión auditiva.
 
-💡 No hay Centro del profesor ni suscripción: se abre y se juega. (Ojo: izquierda/derecha se ven desde el mapa, no desde el muñeco.)
+💡 No hay Kit del profe ni suscripción: se abre y se juega. (Ojo: izquierda/derecha se ven desde el mapa, no desde el muñeco.)
 🔗 Link en la bio
 
 給華語老師 👩‍🏫👨‍🏫
 
 第 3 關很適合教方位詞：可以先在教室裡用真的東西練「旁邊、前面、後面」，再讓學生玩。「聽力模式」可以當聽力小考。
 
-💡 沒有老師管理中心，也不用訂閱，直接開啟就能玩。左右是看地圖畫面的左右，不是小人自己的左右。
+💡 沒有華師工具箱，也不用訂閱，直接開啟就能玩。左右是看地圖畫面的左右，不是小人自己的左右。
 🔗 連結在簡介
 
 ## 拍之前／發之前確認

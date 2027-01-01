@@ -53,13 +53,13 @@ Escuchas un número y tocas el color correcto, o escuchas un color y escribes el
 
 Para profesores de chino 👩‍🏫👨‍🏫
 
-Hay una versión para profesores: en el «Centro del profesor» puedes elegir los colores (hasta 12), una lista de números (hasta 200), el tamaño del tablero y el número de corazones, y compartir la práctica con tus alumnos mediante un enlace. Ideal para repasar números y colores en clases grupales o individuales.
+Hay una versión para profesores: en el «Kit del profe» puedes elegir los colores (hasta 12), una lista de números (hasta 200), el tamaño del tablero y el número de corazones, y compartir la práctica con tus alumnos mediante un enlace. Ideal para repasar números y colores en clases grupales o individuales.
 
 🔗 Link en la bio
 
 給華語老師 👩‍🏫👨‍🏫
 
-有「老師管理中心」：可以自訂顏色（最多 12 種）、數字清單（最多 200 個）、格數和愛心數，做成練習連結傳給學生。複習數字和顏色時，不管是團體課還是個別課都好用。
+有「華師工具箱」：可以自訂顏色（最多 12 種）、數字清單（最多 200 個）、格數和愛心數，做成練習連結傳給學生。複習數字和顏色時，不管是團體課還是個別課都好用。
 
 🔗 連結在簡介 ｜ Link en la bio
 

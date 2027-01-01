@@ -50,14 +50,14 @@ Para profesores de chino 👩‍🏫👨‍🏫
 
 Escribe el vocabulario o la frase de la lección (máx. 20 caracteres) y tus alumnos la arman como rompecabezas: es una forma tranquila de memorizar los caracteres. Si necesitan ayuda, abre la «imagen completa» o el «marco guía»; con pinyin o zhuyin repasan también la pronunciación. Para competir, pide que todos armen el mismo texto (la tabla mezcla textos distintos).
 
-💡 No hay Centro del profesor ni suscripción: se abre y se juega.
+💡 No hay Kit del profe ni suscripción: se abre y se juega.
 🔗 Link en la bio
 
 給華語老師 👩‍🏫👨‍🏫
 
 輸入本課的生詞或句子（最多 20 字）給學生拼，拼完就把字記住；需要提示時打開「完成圖」或「提示框」。打開拼音或注音，拼完還能複習讀音。想比賽的話，請大家拼同一段文字，比較公平（排行榜把不同文字放在同一個榜）。
 
-💡 沒有老師管理中心，也不用訂閱，直接開啟就能玩。
+💡 沒有華師工具箱，也不用訂閱，直接開啟就能玩。
 🔗 連結在簡介
 
 ## 拍之前／發之前確認

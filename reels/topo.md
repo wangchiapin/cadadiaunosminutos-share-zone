@@ -66,4 +66,4 @@ El orden de las palabras es una de las mayores dificultades de los hispanohablan
 ## 拍之前／發之前確認
 
 - 排行榜已依「等級 × 難度」分開，每張榜前 10 名；公開頁只有 A1／A2。貼文要不要提排行榜由你決定。
-- 沒有老師管理中心，不用訂閱。
+- 沒有華師工具箱，不用訂閱。
