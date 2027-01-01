@@ -1208,49 +1208,6 @@ const CONFIG = {
         tip: { zh: "想練聽力就把「拿起來就唸」打開；想考自己記不記得，就關掉。",
                es: "Activa «Leer al tomar» para entrenar el oído; desactívalo para comprobar si recuerdas el tono." }
       }
-    },
-    {
-      id: "secreto",
-      cat: "listen",                        // 分類：vocab 單字與漢字 / listen 聽力 / grammar 文法與句子 / life 生活情境
-      glyph: "密", color: "brick",
-      title: { zh: "終極密碼", es: "Número secreto" },
-      desc: {
-        zh: "上課一起玩的猜數字拆炸彈：2～10 人輪流用中文說數字，老師輸入，範圍越縮越小，說中密碼的人炸彈爆炸。",
-        es: "Adivina el número en clase sin que explote la bomba: de 2 a 10 jugadores dicen números en chino por turnos, el profesor los escribe, el rango se va cerrando y quien acierta hace estallar la bomba."
-      },
-      tags: [{ zh: "數字", es: "Números" }, { zh: "聽說", es: "Escuchar y hablar" }, { zh: "課堂", es: "En clase" }],
-      url: "https://wangchiapin.github.io/numero-secreto/",
-      guide: {
-        learn: { zh: "用中文聽、說數字，以及「從幾到幾」。",
-                 es: "Escuchar y decir números en chino, y la estructura «de… a…» (到)." },
-        level: { zh: "入門到中級。範圍可以選 1–10、1–100、1–1000、1–10000，也可以自己輸入。",
-                 es: "De principiante a intermedio. El rango puede ser 1–10, 1–100, 1–1000, 1–10000 o el que escribas." },
-        steps: [
-          { zh: "<b>設定</b>：密碼由電腦隨機，或由老師輸入；選數字範圍、2～10 位玩家（可以打名字），再決定要不要開懲罰題。按「開始」。",
-            es: "<b>Prepara</b>: el número secreto puede salir al azar o escribirlo el profesor; elige el rango, de 2 a 10 jugadores (puedes poner sus nombres) y si quieres castigos. Pulsa «Empezar»." },
-          { zh: "<b>輪流說數字</b>：輪到的人用中文說一個範圍中間的數字，老師打進去按「輸入」。",
-            es: "<b>Por turnos</b>: cada jugador dice en chino un número dentro del rango y el profesor lo escribe y pulsa «Enviar»." },
-          { zh: "<b>聽新的範圍</b>：畫面縮小範圍並自動唸出來，也可以按「念範圍」再聽一次。",
-            es: "<b>Escucha el nuevo rango</b>: se estrecha y se lee en voz alta; con «Escuchar» lo repites." },
-          { zh: "<b>爆炸</b>：說中密碼的人輸了。有開懲罰題的話，畫面會抽一題。",
-            es: "<b>¡Boom!</b> Quien dice el número secreto pierde. Si activaste los castigos, sale una pregunta." }
-        ],
-        features: [
-          { zh: "打錯數字可以按「上一步」。危險度越高，背景節奏越快；背景音可以在語言設定裡關掉。",
-            es: "Si te equivocas, pulsa «Deshacer». Cuanto más peligro, más rápida la música; se puede apagar en los ajustes de idioma." },
-          { zh: "懲罰題可以自己改，一行一題。",
-            es: "Puedes cambiar los castigos, una pregunta por línea." },
-          { zh: "介面可以選中文＋西文、中文＋英文或只有中文，繁體或簡體；可以顯示拼音、注音、兩種都要或都不要，語速有三種。",
-            es: "Interfaz en chino + español, chino + inglés o solo chino, en tradicional o simplificado; con pinyin, zhuyin, ambos o ninguno, y tres velocidades de voz." }
-        ],
-        teacher: [
-          { zh: "適合投影或在 Zoom 分享畫面：學生只要開口說，操作都由老師來。",
-            es: "Ideal para proyectar o compartir pantalla en Zoom: los alumnos solo hablan y el profesor maneja el juego." },
-          { zh: "沒有華師工具箱，也沒有排行榜，直接開啟就能玩。",
-            es: "No tiene Kit del profe ni ranking: se abre y se juega." }
-        ],
-        tip: { zh: "要聽唸數字，請打開音量。", es: "Sube el volumen para oír los números." }
-      }
     }
   ],
 
@@ -1397,6 +1354,48 @@ const CONFIG = {
           zh: "小提醒：拼音可以在設定裡「拼音微調」修改。",
           es: "Consejo: puedes corregir el pinyin en la configuración («拼音微調»)."
         }
+      }
+    },
+    {
+      id: "secreto",
+      glyph: "密", color: "brick",
+      title: { zh: "終極密碼", es: "Número secreto" },
+      desc: {
+        zh: "上課一起玩的猜數字拆炸彈：2～10 人輪流用中文說數字，老師輸入，範圍越縮越小，說中密碼的人炸彈爆炸。",
+        es: "Adivina el número en clase sin que explote la bomba: de 2 a 10 jugadores dicen números en chino por turnos, el profesor los escribe, el rango se va cerrando y quien acierta hace estallar la bomba."
+      },
+      tags: [{ zh: "數字", es: "Números" }, { zh: "聽說", es: "Escuchar y hablar" }, { zh: "課堂", es: "En clase" }],
+      url: "https://wangchiapin.github.io/numero-secreto/",
+      guide: {
+        learn: { zh: "用中文聽、說數字，以及「從幾到幾」。",
+                 es: "Escuchar y decir números en chino, y la estructura «de… a…» (到)." },
+        level: { zh: "入門到中級。範圍可以選 1–10、1–100、1–1000、1–10000，也可以自己輸入。",
+                 es: "De principiante a intermedio. El rango puede ser 1–10, 1–100, 1–1000, 1–10000 o el que escribas." },
+        steps: [
+          { zh: "<b>設定</b>：密碼由電腦隨機，或由老師輸入；選數字範圍、2～10 位玩家（可以打名字），再決定要不要開懲罰題。按「開始」。",
+            es: "<b>Prepara</b>: el número secreto puede salir al azar o escribirlo el profesor; elige el rango, de 2 a 10 jugadores (puedes poner sus nombres) y si quieres castigos. Pulsa «Empezar»." },
+          { zh: "<b>輪流說數字</b>：輪到的人用中文說一個範圍中間的數字，老師打進去按「輸入」。",
+            es: "<b>Por turnos</b>: cada jugador dice en chino un número dentro del rango y el profesor lo escribe y pulsa «Enviar»." },
+          { zh: "<b>聽新的範圍</b>：畫面縮小範圍並自動唸出來，也可以按「念範圍」再聽一次。",
+            es: "<b>Escucha el nuevo rango</b>: se estrecha y se lee en voz alta; con «Escuchar» lo repites." },
+          { zh: "<b>爆炸</b>：說中密碼的人輸了。有開懲罰題的話，畫面會抽一題。",
+            es: "<b>¡Boom!</b> Quien dice el número secreto pierde. Si activaste los castigos, sale una pregunta." }
+        ],
+        features: [
+          { zh: "打錯數字可以按「上一步」。危險度越高，背景節奏越快；背景音可以在語言設定裡關掉。",
+            es: "Si te equivocas, pulsa «Deshacer». Cuanto más peligro, más rápida la música; se puede apagar en los ajustes de idioma." },
+          { zh: "懲罰題可以自己改，一行一題。",
+            es: "Puedes cambiar los castigos, una pregunta por línea." },
+          { zh: "介面可以選中文＋西文、中文＋英文或只有中文，繁體或簡體；可以顯示拼音、注音、兩種都要或都不要，語速有三種。",
+            es: "Interfaz en chino + español, chino + inglés o solo chino, en tradicional o simplificado; con pinyin, zhuyin, ambos o ninguno, y tres velocidades de voz." }
+        ],
+        teacher: [
+          { zh: "適合投影或在 Zoom 分享畫面：學生只要開口說，操作都由老師來。",
+            es: "Ideal para proyectar o compartir pantalla en Zoom: los alumnos solo hablan y el profesor maneja el juego." },
+          { zh: "沒有華師工具箱，也沒有排行榜，直接開啟就能玩。",
+            es: "No tiene Kit del profe ni ranking: se abre y se juega." }
+        ],
+        tip: { zh: "要聽唸數字，請打開音量。", es: "Sube el volumen para oír los números." }
       }
     }
   ],
@@ -2508,7 +2507,7 @@ const subActive = () => { const p = SUBST.plan; return !!p && ["month", "year", 
 
 /* ===== 卡片開關：統計頁勾掉的項目會顯示「維修中」（資料在 Firestore 的 portalStatus；讀不到就當作全部開啟）=====
    DEFAULT_OFF＝剛放上來、預設先關閉的卡片（在統計頁打開之後就照開關資料走）。stats.html 也有同一份清單，兩邊要一起改 */
-const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi", "game-secreto"];
+const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi", "tool-secreto"];
 var OFF = new Set(DEFAULT_OFF);
 const isOff = id => OFF.has(id);
 
@@ -2937,6 +2936,7 @@ function renderGuide(){
   document.getElementById("tgBody").innerHTML =
     `<p class="guide-lead">${esc(t(g.desc))}</p>
      <ol class="guide-steps">${gd.steps.map(st => `<li><p>${st[lang] ?? st.zh}</p>${st.img ? `<img src="${esc(st.img)}" alt="" loading="lazy">` : ""}</li>`).join("")}</ol>
+     ${[["gdLearn", gd.learn && [gd.learn]], ["gdLevel", gd.level && [gd.level]], ["gdFeat", gd.features], ["gdTeacher", gd.teacher]].map(([k, arr]) => arr && arr.length ? `<h4 class="guide-h">${esc(t(UI[k]))}</h4><ul class="guide-list">${arr.map(x => `<li>${x[lang] ?? x.zh}</li>`).join("")}</ul>` : "").join("")}
      ${gd.tip ? `<p class="guide-tip">${esc(gd.tip[lang] ?? gd.tip.zh)}</p>` : ""}`;
   document.getElementById("tgBtns").innerHTML =
     `<a class="btn btn-brick" href="${esc(g.url)}" target="_blank" rel="noopener" data-track="tool_${esc(g.id)}">${esc(t(UI.toolOpen))} ▸</a>

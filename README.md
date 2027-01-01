@@ -64,7 +64,7 @@
 | fangwei | 方位轉轉轉 | dondeestayquehay |
 | pumpum | 咚咚拼音 | pum-pum-pinyin |
 | ordenahanzi | 漢字收納 | ordena-los-hanzi |
-| secreto | 終極密碼 | numero-secreto |
+| secreto（小工具卡片） | 終極密碼 | numero-secreto |
 
 ## Instagram Reel 腳本
 

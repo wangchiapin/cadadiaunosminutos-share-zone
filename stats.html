@@ -556,7 +556,7 @@ try {
         const fbBox = document.getElementById("fbBox");
         const { updateDoc } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
         const NAME = {
-          game: "遊戲", font: "字體", tool: "工具", site: "整個網站", "tool-pinyin": "漢字加拼音", "tool-lookup": "課堂速查", "tool-gram": "語法練習單", "tool-story": "造句小劇場", "tool-bubble": "泡泡字詞",
+          game: "遊戲", font: "字體", tool: "工具", site: "整個網站", "tool-pinyin": "漢字加拼音", "tool-lookup": "課堂速查", "tool-gram": "語法練習單", "tool-story": "造句小劇場", "tool-secreto": "終極密碼", "tool-bubble": "泡泡字詞",
           wenkai: "文楷拼音", kai: "正楷拼音", zhuyin: "正楷注音", ppt: "PPT 小工具",
           word: "Word", other: "其他",
           suggest: "建議", bug: "問題回報", thoughts: "心得", pinyin: "讀音錯誤", install: "安裝問題"
@@ -739,14 +739,14 @@ try {
         const swBox = document.getElementById("swBox");
         const { setDoc: setDocSw } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
         const SW = [
-          ["小遊戲", [["game-memorama", "翻牌記憶"], ["game-numeros", "數字聽力練習"], ["game-colores", "色數消消樂"], ["game-compara", "比比看"], ["game-taiwan-life", "台灣生存日記（taiwan-life）"], ["game-corre-hanzi", "跑吧！漢字"], ["game-armario", "收納小達人"], ["game-compras", "幫媽媽買東西"], ["game-perrito", "小狗找寶藏"], ["game-jigsaw", "文字拼圖"], ["game-dragon", "墨龍飛天"], ["game-topo", "打地鼠學中文"], ["game-ba", "把"], ["game-bei", "被"], ["game-agarrar", "我要放哪裡？"], ["game-perdido", "問路小達人"], ["game-hora", "練習時間"], ["game-rayo", "天打雷劈"], ["game-come", "吃字小籠包"], ["game-dron", "量詞空戰"], ["game-tonos", "聲調偵探"], ["game-fangwei", "方位轉轉轉"], ["game-pumpum", "咚咚拼音"], ["game-ordenahanzi", "漢字收納"], ["game-secreto", "終極密碼"]]],
-          ["教學小工具", [["tool-pinyin", "漢字加拼音"], ["tool-lookup", "課堂速查"], ["tool-gram", "語法練習單"], ["tool-story", "造句小劇場"], ["tool-bubble", "泡泡字詞"]]],
+          ["小遊戲", [["game-memorama", "翻牌記憶"], ["game-numeros", "數字聽力練習"], ["game-colores", "色數消消樂"], ["game-compara", "比比看"], ["game-taiwan-life", "台灣生存日記（taiwan-life）"], ["game-corre-hanzi", "跑吧！漢字"], ["game-armario", "收納小達人"], ["game-compras", "幫媽媽買東西"], ["game-perrito", "小狗找寶藏"], ["game-jigsaw", "文字拼圖"], ["game-dragon", "墨龍飛天"], ["game-topo", "打地鼠學中文"], ["game-ba", "把"], ["game-bei", "被"], ["game-agarrar", "我要放哪裡？"], ["game-perdido", "問路小達人"], ["game-hora", "練習時間"], ["game-rayo", "天打雷劈"], ["game-come", "吃字小籠包"], ["game-dron", "量詞空戰"], ["game-tonos", "聲調偵探"], ["game-fangwei", "方位轉轉轉"], ["game-pumpum", "咚咚拼音"], ["game-ordenahanzi", "漢字收納"]]],
+          ["教學小工具", [["tool-pinyin", "漢字加拼音"], ["tool-lookup", "課堂速查"], ["tool-gram", "語法練習單"], ["tool-story", "造句小劇場"], ["tool-bubble", "泡泡字詞"], ["tool-secreto", "終極密碼"]]],
           ["入口區塊（整塊開關）", [["sub-site", "華師工具箱訂閱卡片（方案表、登入、訂閱申請）"], ["support-paypal", "贊助：PayPal"], ["support-bank", "贊助：銀行轉帳"]]],
           ["字體下載", [["dl-wenkai", "文楷拼音字體"], ["dl-kai", "正楷拼音字體"], ["dl-zhuyin", "正楷注音字體"], ["dl-ppt0", "PowerPoint 簡易版"], ["dl-guide", "圖解安裝說明（PDF）"]]]
         ];
-        const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi", "game-secreto"];   // 預設先關閉的卡片（沒有開關資料時＝維修中）；index.html 也有同一份清單
+        const DEFAULT_OFF = ["game-pumpum", "game-ordenahanzi", "tool-secreto"];   // 預設先關閉的卡片（沒有開關資料時＝維修中）；index.html 也有同一份清單
         /* 限台灣：portalStatus/geo-<遊戲代號> = {on:true|false, free:國外免費次數}，沒有文件＝不限制，沒有 free＝3。清單＝上面 SW 的全部小遊戲；遊戲端要貼載入 geo.js 的那一小段才有作用（見 README；墨龍飛天例外，用 game-kit 的 parts/twonly.js） */
-        const GEO = SW[0][1].map(([id, name]) => [id.slice(5), name.replace(/（.*）/, "")]);
+        const GEO = SW[0][1].concat(SW[1][1].filter(x => x[0] === "tool-secreto")).map(([id, name]) => [id.slice(5), name.replace(/（.*）/, "")]);
         const geoBox = document.getElementById("geoBox");
         const GEO_FREE = 3;
         let GEOON = new Set(), GEOFREE = {}, geoMsg = "", geoAt = "", geoAllN = GEO_FREE;   // geoAt：訊息要顯示在哪個遊戲下面（空的＝最上面）
@@ -1223,7 +1223,7 @@ try {
     // 代碼 → 顯示名字（對不到的就直接顯示代碼）。新增遊戲時，跟「卡片開關」的清單一起補一行
     const CK_NAME = {
       game: { memorama:"翻牌記憶", numeros:"數字聽力練習", colores:"色數消消樂", compara:"比比看", "taiwan-life":"台灣生存日記", "corre-hanzi":"跑吧！漢字", corre:"跑吧！漢字", armario:"收納小達人", compras:"幫媽媽買東西", perrito:"小狗找寶藏", jigsaw:"文字拼圖", dragon:"墨龍飛天", topo:"打地鼠學中文", ba:"把", bei:"被", agarrar:"我要放哪裡？", perdido:"問路小達人", hora:"練習時間", rayo:"天打雷劈", come:"吃字小籠包", dron:"量詞空戰", tonos:"聲調偵探", fangwei:"方位轉轉轉", pumpum:"咚咚拼音", ordenahanzi:"漢字收納", secreto:"終極密碼", bebidas:"飲料店（舊版）" },
-      tool: { pinyin:"漢字加拼音", lookup:"課堂速查", gram:"語法練習單", story:"造句小劇場", bubble:"泡泡字詞" },
+      tool: { pinyin:"漢字加拼音", lookup:"課堂速查", gram:"語法練習單", story:"造句小劇場", bubble:"泡泡字詞", secreto:"終極密碼" },
       download: { wenkai:"文楷拼音字體", kai:"正楷拼音字體", zhuyin:"正楷注音字體", ppt0:"PowerPoint 簡易版小工具", ppt:"PowerPoint 小工具", word:"Word 小工具", guide:"圖解安裝說明（PDF）" },
       support: { paypal:"PayPal", bank:"銀行轉帳", "paypal-float":"PayPal（右下浮動按鈕）", "bank-float":"銀行轉帳（右下浮動按鈕）" }
     };
